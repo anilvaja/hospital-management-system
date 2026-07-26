@@ -1,58 +1,210 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Hospital Management System (HMS)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+[![Laravel](https://img.shields.io/badge/Laravel-11.x%2F13.x-FF2D20?style=for-the-badge&logo=laravel&logoColor=white)](https://laravel.com)
+[![PHP](https://img.shields.io/badge/PHP-8.3%2B-777BB4?style=for-the-badge&logo=php&logoColor=white)](https://php.net)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-3.x-38B2AC?style=for-the-badge&logo=tailwind-css&logoColor=white)](https://tailwindcss.com)
+[![License](https://img.shields.io/badge/License-MIT-green.style=for-the-badge)](LICENSE)
 
-## About Laravel
+A comprehensive, production-ready **Hospital Management System (HMS)** built with **Laravel**, **Blade**, **Alpine.js**, and **Tailwind CSS**. The application covers the entire lifecycle of hospital operations—from OPD token queues and doctor consultations to IPD room management, FEFO pharmacy dispensing, unified billing, staff payroll, and a patient self-service portal.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 🚀 Key Modules & Features
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### 1. 🔐 Role-Based Access Control (RBAC)
+- Powered by `spatie/laravel-permission` with granular permission checks across all modules.
+- Pre-configured roles: **Super Admin**, **Admin**, **Receptionist**, **Doctor**, **Nurse**, **Pharmacist**, **Accountant**, and **Patient**.
 
-## Learning Laravel
+### 2. 🩺 Outpatient Department (OPD)
+- Quick patient lookup or inline registration.
+- Daily sequential **token generation** per doctor.
+- Real-time consultation queue management (`Waiting` → `In Consultation` → `Completed`).
+- Consultation room dashboard for doctors: record vitals, chief complaints, diagnosis notes, and generate prescriptions.
+- Automatic OPD invoice generation with configured consultation fees.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+### 3. 📅 Smart Appointment & Slot Engine
+- Dynamic slot generation via `SlotGeneratorService` based on doctor schedules and slot durations.
+- **Automatic Leave Protection**: Approved doctor leaves dynamically block slot generation and flag conflicting appointments for rescheduling.
+- Support for booking sources: Front desk, online patient portal, and phone calls.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+### 4. 🏥 Hospitalization (IPD) & Bed Management
+- Interactive room grid displaying room categories (General Ward, Deluxe Private, ICU), floor numbers, capacity, and bed status.
+- Bed allocation, transfer history tracking, and patient admission workflow.
+- In-patient vitals logging and daily nursing care notes.
+- Discharge summary creation with automatic room status liberation and record locking.
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+### 5. 💊 Pharmacy & FEFO Stock Management
+- **Prescription Syncing**: Pharmacists dispense medicines directly from pending doctor prescriptions.
+- Support for walk-in OTC pharmacy sales.
+- Batch-level tracking with First-Expiry-First-Out (**FEFO**) auto-selection, purchase prices, MRP, and expiry dates.
+- Bulk stock import via **Excel (`.xlsx`)** with a downloadable sample template and error report handling.
+- Low-stock and expiring-batch alerts.
 
-## Agentic Development
+### 6. 💳 Unified Billing & Payments
+- Centralized billing table consolidating OPD consultations, IPD stays/procedures, and Pharmacy sales.
+- Support for partial payments, payment modes (Cash, Card, UPI, Insurance), and automatic balance calculation.
+- Printable PDF invoices and receipts customized with hospital letterhead settings.
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+### 7. 👥 Staff Payroll & Leave Management
+- Staff leave application and multi-level approval workflows.
+- Salary structure definition per staff member (Basic, HRA, Allowances, Fixed Deductions).
+- Monthly bulk payroll generator calculating unpaid leave deductions and producing individual PDF payslips.
 
+### 8. 🌐 Patient Self-Service Portal
+- Dedicated portal for registered patients (`/portal/dashboard`).
+- View medical history, past OPD visits, IPD admissions, prescriptions, and billing receipts.
+- Download PDF copies of prescriptions, discharge summaries, and invoices.
+- Request appointments online with real-time doctor availability checks.
+
+### 9. 📊 Analytics & Reporting
+- Exportable reports (Excel & PDF) for Financial collection breakdown, OPD visit counts, and Pharmacy stock/sales valuation.
+
+### 10. 🛡️ Audit Trails & Security
+- All sensitive financial, medical, and status changes are logged using `spatie/laravel-activitylog`.
+
+---
+
+## 🛠️ Tech Stack
+
+| Layer | Technology |
+|---|---|
+| **Framework** | Laravel 11.x / 13.x |
+| **Language** | PHP 8.3+ |
+| **Frontend** | Blade, Alpine.js, Tailwind CSS, Vite |
+| **Database** | MySQL 8+ / MariaDB / SQLite |
+| **Role Management** | `spatie/laravel-permission` |
+| **Audit Logging** | `spatie/laravel-activitylog` |
+| **Media & Files** | `spatie/laravel-medialibrary` |
+| **PDF Exports** | `barryvdh/laravel-dompdf` |
+| **Excel Import/Export** | `maatwebsite/excel` (Laravel Excel) |
+
+---
+
+## 💻 Installation & Setup
+
+Follow these steps to set up the project locally:
+
+### 1. Prerequisites
+Ensure you have the following installed on your system:
+- **PHP** >= 8.3 with extensions (`mbstring`, `pdo`, `xml`, `gd`, `sqlite3` or `mysqli`)
+- **Composer** >= 2.x
+- **Node.js** >= 18.x & **NPM**
+
+### 2. Clone the Repository
 ```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+git clone https://github.com/your-username/hospital-management-system.git
+cd hospital-management-system
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### 3. Install Dependencies
+```bash
+composer install
+npm install
+```
 
-## Contributing
+### 4. Environment Configuration
+Copy the example environment file and generate the application encryption key:
+```bash
+cp .env.example .env
+php artisan key:generate
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Configure your database connection in `.env`:
+```env
+DB_CONNECTION=sqlite
+# Or for MySQL:
+# DB_CONNECTION=mysql
+# DB_HOST=127.0.0.1
+# DB_PORT=3306
+# DB_DATABASE=hms_db
+# DB_USERNAME=root
+# DB_PASSWORD=secret
+```
 
-## Code of Conduct
+### 5. Run Database Migrations & Seeders
+Run the database migrations along with the seeders to populate initial roles, permissions, settings, and demo data:
+```bash
+php artisan migrate --seed
+```
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### 6. Link Storage Directory
+Create the symbolic link for uploaded documents and media:
+```bash
+php artisan storage:link
+```
 
-## Security Vulnerabilities
+### 7. Build Frontend Assets & Start Server
+You can launch the full development environment (Vite + Laravel server + Queue worker) with:
+```bash
+npm run build
+php artisan serve
+```
+*Or run all development processes concurrently using:*
+```bash
+composer run dev
+```
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+The application will be accessible at [http://127.0.0.1:8000](http://127.0.0.1:8000).
 
-## License
+---
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## 🔑 Demo Accounts & Credentials
+
+The seeders (`RolePermissionSeeder` & `DemoDataSeeder`) automatically set up the following demo accounts (Default Password for all accounts: `password`):
+
+| Role | Name | Email | Default Password |
+|---|---|---|---|
+| **Super Admin** | System Admin | `admin@hospital.com` | `password` |
+| **Receptionist** | Sarah Jenkins | `reception@hospital.com` | `password` |
+| **Doctor (Cardiology)** | Dr. Robert Smith | `dr.smith@hospital.com` | `password` |
+| **Doctor (Orthopedics)** | Dr. Emily Adams | `dr.adams@hospital.com` | `password` |
+| **Nurse** | Clara Barton | `nurse@hospital.com` | `password` |
+| **Pharmacist** | Mark Vance | `pharmacist@hospital.com` | `password` |
+| **Accountant** | David Miller | `accountant@hospital.com` | `password` |
+| **Patient** | John Doe | `patient@hospital.com` | `password` |
+
+---
+
+## 🧪 Testing
+
+Run the test suite with Artisan:
+
+```bash
+php artisan test
+```
+
+---
+
+## 📁 Key Project Structure
+
+```
+hospital-management-system/
+├── app/
+│   ├── Http/Controllers/
+│   │   ├── Admin/         # Staff, Payroll, Activity Logs
+│   │   ├── Billing/       # Invoices & Payments
+│   │   ├── Doctor/        # Consultations & Prescriptions
+│   │   ├── Hospitalization/ # IPD Admissions & Room Allocations
+│   │   ├── Pharmacy/      # Stock, Dispensing & Excel Imports
+│   │   ├── Portal/        # Patient Self-Service Portal
+│   │   ├── Reception/     # Patient Registration, OPD & Appointments
+│   │   └── Reports/       # Financial, OPD, & Pharmacy Reports
+│   ├── Imports/           # MedicinesImport (Excel importer)
+│   ├── Models/            # 33 Eloquent Models (Patient, Admission, Invoice, etc.)
+│   └── Services/          # SlotGeneratorService, StockService, BillingService, PdfService
+├── database/
+│   ├── migrations/        # Database schema migrations
+│   └── seeders/           # RolePermissionSeeder & DemoDataSeeder
+├── resources/
+│   └── views/             # Blade layout & module view templates
+├── routes/
+│   ├── web.php            # Application web routes grouped by role
+│   └── auth.php           # Laravel Breeze authentication routes
+└── HMS.md                 # Detailed Master Specification Document
+```
+
+---
+
+## 📄 License
+
+This project is open-sourced software licensed under the [MIT License](LICENSE).
