@@ -12,7 +12,7 @@
                             </svg>
                         </div>
                         <div class="flex flex-col">
-                            <span class="bg-gradient-to-r from-white via-slate-100 to-slate-300 bg-clip-text text-transparent">St. Jude HMS</span>
+                            <span class="bg-gradient-to-r from-white via-slate-100 to-slate-300 bg-clip-text text-transparent">Bharda Hospital HMS</span>
                             <span class="text-[10px] text-emerald-400 font-semibold tracking-widest uppercase flex items-center gap-1">
                                 <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Medical System
                             </span>

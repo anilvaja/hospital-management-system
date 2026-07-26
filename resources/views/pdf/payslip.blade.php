@@ -20,8 +20,8 @@
 </head>
 <body>
     <div class="header">
-        <div class="hospital-name">{{ $settings->hospital_name ?? 'St. Jude International Hospital' }}</div>
-        <div style="font-size: 10px; color: #64748b;">{{ $settings->hospital_address ?? '100 Healthcare Blvd' }} | Phone: {{ $settings->hospital_phone ?? '+1 555-019-2834' }}</div>
+        <div class="hospital-name">{{ $settings->hospital_name ?? 'Bharda Hospital' }}</div>
+        <div style="font-size: 10px; color: #64748b;">{{ $settings->hospital_address ?? 'Pipaliya Nagar, State Highway 31, Keshod, Junagadh - 362220, Gujarat' }} | Phone: {{ $settings->hospital_phone ?? '+91 98250 11111' }}</div>
         <div class="payslip-title">Official Employee Payslip ({{ DateTime::createFromFormat('!m', $payslip->month)->format('F') }} {{ $payslip->year }})</div>
     </div>
 
@@ -78,7 +78,7 @@
     </div>
 
     <div style="margin-top: 40px; font-size: 10px; color: #94a3b8; text-align: center;">
-        This is a computer-generated salary payslip issued by {{ $settings->hospital_name ?? 'St. Jude International Hospital' }}.
+        This is a computer-generated salary payslip issued by {{ $settings->hospital_name ?? 'Bharda Hospital' }}.
     </div>
 </body>
 </html>
