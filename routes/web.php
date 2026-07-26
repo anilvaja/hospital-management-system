@@ -66,6 +66,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/stock', [PharmacyController::class, 'stockIndex'])->name('stock.index');
         Route::post('/stock/import', [PharmacyController::class, 'importExcel'])->name('stock.import');
         Route::get('/stock/import-sample', [PharmacyController::class, 'downloadSampleTemplate'])->name('stock.import-sample');
+        Route::get('/stock/export', [PharmacyController::class, 'exportStock'])->name('stock.export');
         Route::get('/pending-prescriptions', [PharmacyController::class, 'pendingPrescriptions'])->name('pending-prescriptions');
         Route::post('/dispense/{prescription}', [PharmacyController::class, 'dispensePrescription'])->name('dispense');
     });

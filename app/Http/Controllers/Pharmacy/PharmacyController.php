@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Pharmacy;
 
 use App\Exports\MedicinesSampleExport;
+use App\Exports\MedicinesStockExport;
 use App\Http\Controllers\Controller;
 use App\Imports\MedicinesImport;
 use App\Models\Medicine;
@@ -145,11 +146,21 @@ class PharmacyController extends Controller
             return back()->with('warning', 'Medicines imported with some row errors: ' . $import->errors()->first()->getMessage());
         }
 
-        return back()->with('success', 'Pharmacy stock imported successfully via Excel template!');
+        $created = $import->getCreatedCount();
+        $updated = $import->getUpdatedCount();
+
+        $message = "Pharmacy stock processed successfully! ({$created} new batch(es) added, {$updated} existing batch(es) updated)";
+
+        return back()->with('success', $message);
     }
 
     public function downloadSampleTemplate()
     {
         return Excel::download(new MedicinesSampleExport, 'pharmacy_stock_import_sample.xlsx');
+    }
+
+    public function exportStock()
+    {
+        return Excel::download(new MedicinesStockExport, 'pharmacy_stock_export_' . date('Y-m-d') . '.xlsx');
     }
 }

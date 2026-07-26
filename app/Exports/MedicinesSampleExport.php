@@ -10,6 +10,8 @@ class MedicinesSampleExport implements FromArray, WithHeadings
     public function headings(): array
     {
         return [
+            'batch_id',
+            'medicine_id',
             'medicine_name',
             'generic_name',
             'category',
@@ -29,6 +31,8 @@ class MedicinesSampleExport implements FromArray, WithHeadings
     {
         return [
             [
+                '', // batch_id (leave empty for new batch)
+                '', // medicine_id (leave empty for new medicine)
                 'Paracetamol 500mg',
                 'Acetaminophen',
                 'Analgesics',
@@ -43,6 +47,8 @@ class MedicinesSampleExport implements FromArray, WithHeadings
                 'Apex Medical Supplies',
             ],
             [
+                '',
+                '',
                 'Amoxicillin 250mg',
                 'Amoxicillin Trihydrate',
                 'Antibiotics',
