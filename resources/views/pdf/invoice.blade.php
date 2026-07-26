@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <title>Invoice - {{ $invoice->invoice_number }}</title>
     <style>
-        body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 13px; color: #333; margin: 0; padding: 20px; }
+        body { font-family: 'DejaVu Sans', sans-serif; font-size: 12px; color: #333; margin: 0; padding: 20px; }
         .header { border-bottom: 2px solid #059669; padding-bottom: 10px; margin-bottom: 20px; }
         .hospital-name { font-size: 20px; font-weight: bold; color: #065f46; }
         .hospital-info { font-size: 11px; color: #666; margin-top: 4px; }
@@ -13,9 +13,9 @@
         .items-table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
         .items-table th { background-color: #059669; color: #ffffff; text-align: left; padding: 8px; font-size: 11px; text-transform: uppercase; }
         .items-table td { border-bottom: 1px solid #e5e7eb; padding: 8px; font-size: 12px; }
-        .totals-table { width: 40%; float: right; border-collapse: collapse; margin-bottom: 20px; }
+        .totals-table { width: 45%; float: right; border-collapse: collapse; margin-bottom: 20px; }
         .totals-table td { padding: 6px; text-align: right; }
-        .totals-table tr.grand-total td { font-size: 15px; font-weight: bold; border-top: 2px solid #059669; border-bottom: 2px solid #059669; color: #065f46; }
+        .totals-table tr.grand-total td { font-size: 14px; font-weight: bold; border-top: 2px solid #059669; border-bottom: 2px solid #059669; color: #065f46; }
         .clear { clear: both; }
         .badge { display: inline-block; padding: 4px 8px; border-radius: 4px; font-size: 11px; font-weight: bold; text-transform: uppercase; }
         .badge-paid { background: #d1fae5; color: #065f46; }
@@ -64,8 +64,8 @@
                     <td>{{ $index + 1 }}</td>
                     <td>{{ $item->description }}</td>
                     <td style="text-align: center;">{{ $item->quantity }}</td>
-                    <td style="text-align: right;">{{ number_format($item->unit_price, 2) }}</td>
-                    <td style="text-align: right;">{{ number_format($item->amount, 2) }}</td>
+                    <td style="text-align: right;">{{ $setting->currency_symbol }} {{ number_format($item->unit_price, 2) }}</td>
+                    <td style="text-align: right;">{{ $setting->currency_symbol }} {{ number_format($item->amount, 2) }}</td>
                 </tr>
             @endforeach
         </tbody>

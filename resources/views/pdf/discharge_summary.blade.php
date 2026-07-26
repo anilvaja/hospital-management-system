@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <title>Discharge Summary - {{ $admission->admission_number }}</title>
     <style>
-        body { font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size: 12px; color: #333; margin: 0; padding: 20px; }
+        body { font-family: 'DejaVu Sans', sans-serif; font-size: 12px; color: #333; margin: 0; padding: 20px; }
         .header { border-bottom: 2px solid #7c3aed; padding-bottom: 10px; margin-bottom: 15px; }
         .hospital-name { font-size: 20px; font-weight: bold; color: #5b21b6; }
         .hospital-info { font-size: 11px; color: #666; margin-top: 4px; }
@@ -12,7 +12,7 @@
         .box td { padding: 6px; vertical-align: top; border: 1px solid #e5e7eb; }
         .box-header { font-weight: bold; background-color: #f3e8ff; color: #5b21b6; padding: 4px; font-size: 11px; }
         .section-header { font-size: 13px; font-weight: bold; color: #5b21b6; border-bottom: 1px solid #7c3aed; padding-bottom: 3px; margin-top: 15px; margin-bottom: 8px; }
-        .footer { margin-top: 40px; border-top: 1px solid #e5e7eb; pt-10px; text-align: right; }
+        .footer { margin-top: 40px; border-top: 1px solid #e5e7eb; padding-top: 10px; text-align: right; }
     </style>
 </head>
 <body>
