@@ -69,9 +69,12 @@
                         <textarea name="address" rows="2" class="w-full rounded-lg border-gray-300 text-sm"></textarea>
                     </div>
 
-                    <div class="flex justify-end gap-3">
-                        <a href="{{ route('patients.index') }}" class="px-5 py-2 bg-gray-200 text-gray-700 rounded-lg text-sm font-semibold hover:bg-gray-300">Cancel</a>
-                        <button type="submit" class="px-6 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-sm font-bold shadow">Save Patient</button>
+                    <div class="mt-8 pt-6 border-t border-slate-200 flex justify-end gap-3">
+                        <a href="{{ route('patients.index') }}" class="px-5 py-2.5 bg-slate-200 text-slate-700 hover:bg-slate-300 rounded-xl text-xs font-bold transition">Cancel</a>
+                        <button type="submit" style="background-color: #059669; color: #ffffff;" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-extrabold shadow-lg shadow-emerald-600/30 transition-all hover:scale-105 flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                            <span>Save & Register Patient</span>
+                        </button>
                     </div>
                 </form>
             </div>

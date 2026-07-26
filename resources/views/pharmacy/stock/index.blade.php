@@ -15,12 +15,20 @@
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
             <!-- Excel Bulk Import Box -->
             <div class="bg-white p-6 rounded-xl shadow border-2 border-dashed border-indigo-200">
-                <h3 class="font-bold text-gray-800 text-base mb-2">Bulk Import Medicines Stock via Excel</h3>
-                <form method="POST" action="{{ route('pharmacy.stock.import') }}" enctype="multipart/form-data" class="flex gap-4 items-center">
+                <h3 class="font-bold text-gray-800 text-base mb-3 flex items-center gap-2">
+                    <svg class="w-5 h-5 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
+                    <span>Bulk Import Medicines Stock via Excel</span>
+                </h3>
+                <form method="POST" action="{{ route('pharmacy.stock.import') }}" enctype="multipart/form-data" class="flex flex-col sm:flex-row gap-4 items-stretch sm:items-center">
                     @csrf
-                    <input type="file" name="excel_file" required accept=".xlsx,.xls,.csv" class="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100">
-                    <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-6 py-2 rounded-lg text-sm transition shadow shrink-0">Upload & Import</button>
-                    <a href="{{ route('pharmacy.stock.import-sample') }}" class="text-xs text-indigo-600 font-bold hover:underline shrink-0">Download Template</a>
+                    <input type="file" name="excel_file" required accept=".xlsx,.xls,.csv" class="block w-full text-sm text-slate-500 file:mr-4 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-extrabold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 border border-slate-200 rounded-xl p-1">
+                    <button type="submit" class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold px-6 py-2.5 rounded-xl text-xs transition shadow-lg shadow-emerald-600/20 shrink-0 flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                        <span>Upload & Import Stock</span>
+                    </button>
+                    <a href="{{ route('pharmacy.stock.import-sample') }}" class="text-xs text-indigo-600 font-bold hover:underline shrink-0 flex items-center justify-center gap-1">
+                        <span>Download Template</span>
+                    </a>
                 </form>
             </div>
 

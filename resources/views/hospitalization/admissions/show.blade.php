@@ -34,7 +34,10 @@
                                 <div><label class="font-semibold text-gray-600">SpO2 (%)</label><input type="number" step="0.1" name="spo2" placeholder="99" class="w-full rounded border-gray-300 text-xs"></div>
                             </div>
                             <input type="text" name="notes" placeholder="Nursing care notes / observations..." class="w-full rounded border-gray-300 text-xs mb-2">
-                            <button type="submit" class="w-full py-1.5 bg-purple-700 text-white rounded font-bold text-xs hover:bg-purple-800">Save Vitals Log</button>
+                            <button type="submit" class="w-full py-2.5 bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white rounded-xl font-extrabold text-xs shadow-md transition hover:scale-[1.02] flex items-center justify-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                                <span>Save Vitals Log</span>
+                            </button>
                         </form>
                     @endif
 
@@ -81,7 +84,10 @@
                                 <label class="block text-xs font-bold uppercase text-gray-700 mb-1">Follow-up Instructions</label>
                                 <textarea name="follow_up_instructions" rows="2" class="w-full rounded-lg border-gray-300 text-xs" placeholder="Medication schedule, follow-up OPD date..."></textarea>
                             </div>
-                            <button type="submit" class="w-full py-2 bg-red-600 hover:bg-red-700 text-white font-bold rounded-lg text-xs shadow">Finalize Discharge & Generate Final IPD Invoice</button>
+                            <button type="submit" class="w-full py-3 bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 text-white font-extrabold rounded-xl text-xs shadow-lg shadow-rose-600/30 transition hover:scale-[1.02] flex items-center justify-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                                <span>Finalize Discharge & Generate Final IPD Invoice</span>
+                            </button>
                         </form>
                     @else
                         <div class="bg-emerald-50 p-4 rounded-lg border border-emerald-200 text-xs space-y-2">

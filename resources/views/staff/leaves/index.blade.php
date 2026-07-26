@@ -20,31 +20,34 @@
                 <h3 class="font-extrabold text-slate-900 text-base mb-4 flex items-center gap-2">
                     <span class="w-3 h-3 rounded-full bg-emerald-500"></span> Apply for New Leave
                 </h3>
-                <form method="POST" action="{{ route('staff.leaves.store') }}" class="grid grid-cols-1 md:grid-cols-5 gap-4 items-end">
+                <form method="POST" action="{{ route('staff.leaves.store') }}">
                     @csrf
-                    <div>
-                        <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Leave Type *</label>
-                        <select name="leave_type_id" class="w-full rounded-xl border-slate-300 text-xs font-medium">
-                            @foreach($leaveTypes as $type)
-                                <option value="{{ $type->id }}">{{ $type->name }} (Max {{ $type->max_days_per_year }} days)</option>
-                            @endforeach
-                        </select>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Leave Type *</label>
+                            <select name="leave_type_id" class="w-full rounded-xl border-slate-300 text-xs font-medium">
+                                @foreach($leaveTypes as $type)
+                                    <option value="{{ $type->id }}">{{ $type->name }} (Max {{ $type->max_days_per_year }} days)</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Start Date *</label>
+                            <input type="date" name="start_date" required class="w-full rounded-xl border-slate-300 text-xs font-medium">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-700 mb-1">End Date *</label>
+                            <input type="date" name="end_date" required class="w-full rounded-xl border-slate-300 text-xs font-medium">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Reason for Leave *</label>
+                            <input type="text" name="reason" placeholder="Personal / Medical leave..." required class="w-full rounded-xl border-slate-300 text-xs font-medium">
+                        </div>
                     </div>
-                    <div>
-                        <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Start Date *</label>
-                        <input type="date" name="start_date" required class="w-full rounded-xl border-slate-300 text-xs font-medium">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold uppercase text-slate-700 mb-1">End Date *</label>
-                        <input type="date" name="end_date" required class="w-full rounded-xl border-slate-300 text-xs font-medium">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold uppercase text-slate-700 mb-1">Reason for Leave *</label>
-                        <input type="text" name="reason" placeholder="Personal / Medical leave..." required class="w-full rounded-xl border-slate-300 text-xs font-medium">
-                    </div>
-                    <div>
-                        <button type="submit" class="w-full py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold rounded-xl text-xs shadow-lg shadow-emerald-600/20 transition-all hover:scale-105">
-                            Submit Application
+                    <div class="mt-6 pt-4 border-t border-slate-200 flex justify-end">
+                        <button type="submit" style="background-color: #059669; color: #ffffff;" class="px-8 py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-xl text-xs shadow-lg shadow-emerald-600/30 transition-all hover:scale-105 flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
+                            <span>Submit Leave Application</span>
                         </button>
                     </div>
                 </form>

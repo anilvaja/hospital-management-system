@@ -113,7 +113,7 @@
                                         <input type="number" name="basic" value="{{ $basic }}" step="500" class="w-24 rounded-lg border-slate-300 text-xs py-1" placeholder="Basic">
                                         <input type="number" name="allowances" value="{{ $allowances }}" step="100" class="w-20 rounded-lg border-slate-300 text-xs py-1" placeholder="Allow">
                                         <input type="number" name="deductions_fixed" value="{{ $deductions }}" step="100" class="w-20 rounded-lg border-slate-300 text-xs py-1" placeholder="Deduct">
-                                        <button type="submit" class="px-2.5 py-1 bg-slate-900 text-white font-bold text-[10px] rounded-lg hover:bg-slate-800">Save</button>
+                                        <button type="submit" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs rounded-lg shadow-sm shrink-0">Save Structure</button>
                                     </form>
                                 </td>
                             </tr>

@@ -95,9 +95,12 @@
                         <textarea name="reason" rows="2" class="w-full rounded-lg border-gray-300 text-sm" placeholder="Reason for booking..."></textarea>
                     </div>
 
-                    <div class="flex justify-end gap-3">
-                        <a href="{{ route('appointments.index') }}" class="px-5 py-2 bg-gray-200 text-gray-700 rounded-lg text-sm font-semibold">Cancel</a>
-                        <button type="submit" :disabled="!selectedSlot" :class="!selectedSlot ? 'opacity-50 cursor-not-allowed bg-gray-400' : 'bg-teal-600 hover:bg-teal-700 bg-teal-600'" class="px-6 py-2 text-white rounded-lg text-sm font-bold shadow">Confirm Appointment</button>
+                    <div class="mt-8 pt-6 border-t border-slate-200 flex justify-end gap-3">
+                        <a href="{{ route('appointments.index') }}" class="px-5 py-2.5 bg-slate-200 text-slate-700 hover:bg-slate-300 rounded-xl text-xs font-bold transition">Cancel</a>
+                        <button type="submit" style="background-color: #0d9488; color: #ffffff;" :disabled="!selectedSlot" :class="!selectedSlot ? 'opacity-50 cursor-not-allowed bg-slate-400' : 'bg-teal-600 hover:bg-teal-700 shadow-lg shadow-teal-600/30 hover:scale-105'" class="px-6 py-2.5 text-white rounded-xl text-xs font-extrabold transition-all flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                            <span>Confirm Appointment Slot</span>
+                        </button>
                     </div>
                 </form>
             </div>

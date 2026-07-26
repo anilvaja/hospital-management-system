@@ -53,9 +53,12 @@
                         <textarea name="diagnosis" rows="2" placeholder="Provisional diagnosis..." class="w-full rounded-lg border-gray-300 text-sm"></textarea>
                     </div>
 
-                    <div class="flex justify-end gap-3">
-                        <a href="{{ route('admissions.index') }}" class="px-5 py-2 bg-gray-200 text-gray-700 rounded-lg text-sm font-semibold">Cancel</a>
-                        <button type="submit" class="px-6 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-sm font-bold shadow">Admit Patient</button>
+                    <div class="mt-8 pt-6 border-t border-slate-200 flex justify-end gap-3">
+                        <a href="{{ route('admissions.index') }}" class="px-5 py-2.5 bg-slate-200 text-slate-700 hover:bg-slate-300 rounded-xl text-xs font-bold transition">Cancel</a>
+                        <button type="submit" style="background-color: #7c3aed; color: #ffffff;" class="px-6 py-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-xl text-xs font-extrabold shadow-lg shadow-purple-600/30 transition-all hover:scale-105 flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/></svg>
+                            <span>Admit Patient & Allocate Room</span>
+                        </button>
                     </div>
                 </form>
             </div>

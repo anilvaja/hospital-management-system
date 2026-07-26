@@ -53,9 +53,12 @@
                         </div>
                     </div>
 
-                    <div class="flex justify-end gap-3">
-                        <a href="{{ route('users.index') }}" class="px-5 py-2 bg-slate-200 text-slate-700 rounded-xl text-xs font-semibold">Cancel</a>
-                        <button type="submit" class="px-6 py-2 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold rounded-xl text-xs shadow-lg shadow-emerald-600/20 transition-all hover:scale-105">Update User Account</button>
+                    <div class="mt-8 pt-6 border-t border-slate-200 flex justify-end gap-3">
+                        <a href="{{ route('users.index') }}" class="px-5 py-2.5 bg-slate-200 text-slate-700 hover:bg-slate-300 rounded-xl text-xs font-bold transition">Cancel</a>
+                        <button type="submit" style="background-color: #059669; color: #ffffff;" class="px-6 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold rounded-xl text-xs shadow-lg shadow-emerald-600/30 transition-all hover:scale-105 flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                            <span>Update User Account</span>
+                        </button>
                     </div>
                 </form>
             </div>

@@ -71,7 +71,10 @@
                             <label class="block text-xs font-bold uppercase text-gray-700 mb-1">Ref / Txn No</label>
                             <input type="text" name="reference_no" placeholder="UPI Txn / Card Auth Code" class="w-full rounded-lg border-gray-300 text-sm">
                         </div>
-                        <button type="submit" class="w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-sm shadow">Confirm Payment & Update Invoice</button>
+                        <button type="submit" class="w-full py-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold rounded-xl text-xs shadow-lg shadow-emerald-600/30 transition hover:scale-[1.02] flex items-center justify-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                            <span>Confirm Payment & Update Invoice</span>
+                        </button>
                     </form>
                 </div>
             @endif

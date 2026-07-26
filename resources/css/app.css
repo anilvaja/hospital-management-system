@@ -16,6 +16,63 @@
         -webkit-backdrop-filter: blur(16px);
         border: 1px solid rgba(30, 41, 59, 0.8);
     }
+
+    /* Solid High-Contrast Button Fallbacks */
+    .btn-emerald {
+        background-color: #059669 !important;
+        color: #ffffff !important;
+    }
+    .btn-emerald:hover {
+        background-color: #047857 !important;
+    }
+
+    .btn-blue {
+        background-color: #2563eb !important;
+        color: #ffffff !important;
+    }
+    .btn-blue:hover {
+        background-color: #1d4ed8 !important;
+    }
+
+    .btn-teal {
+        background-color: #0d9488 !important;
+        color: #ffffff !important;
+    }
+    .btn-teal:hover {
+        background-color: #0f766e !important;
+    }
+
+    .btn-purple {
+        background-color: #7c3aed !important;
+        color: #ffffff !important;
+    }
+    .btn-purple:hover {
+        background-color: #6d28d9 !important;
+    }
+
+    .btn-indigo {
+        background-color: #4f46e5 !important;
+        color: #ffffff !important;
+    }
+    .btn-indigo:hover {
+        background-color: #4338ca !important;
+    }
+
+    .btn-rose {
+        background-color: #e11d48 !important;
+        color: #ffffff !important;
+    }
+    .btn-rose:hover {
+        background-color: #be123c !important;
+    }
+
+    .btn-dark {
+        background-color: #0f172a !important;
+        color: #ffffff !important;
+    }
+    .btn-dark:hover {
+        background-color: #1e293b !important;
+    }
 }
 
 /* Custom Scrollbars */
