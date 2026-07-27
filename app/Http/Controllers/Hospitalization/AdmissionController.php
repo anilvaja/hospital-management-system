@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Models\VitalsLog;
 use App\Services\BillingService;
 use App\Services\PdfService;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -102,8 +103,88 @@ class AdmissionController extends Controller
     public function show(Admission $admission)
     {
         $admission->load(['patient', 'doctor', 'currentRoom.roomType', 'roomAllocations.room.roomType', 'vitalsLogs', 'dischargeSummary']);
+        $availableRooms = Room::where('status', 'available')->with('roomType')->get();
 
-        return view('hospitalization.admissions.show', compact('admission'));
+        // Calculate running itemized room charges estimation
+        $runningAllocations = $admission->roomAllocations;
+        $estimatedTotalRoomCharges = 0;
+        $allocationsSummary = [];
+
+        foreach ($runningAllocations as $alloc) {
+            $start = Carbon::parse($alloc->allocated_from);
+            $end = $alloc->allocated_to ? Carbon::parse($alloc->allocated_to) : now();
+            $days = max(1, (int) ceil($start->diffInHours($end) / 24));
+            $rate = (float) ($alloc->room->roomType->per_day_rate ?? 100.00);
+            $subtotal = $days * $rate;
+            $estimatedTotalRoomCharges += $subtotal;
+
+            $allocationsSummary[] = [
+                'allocation_id' => $alloc->id,
+                'room_number' => $alloc->room->room_number ?? 'N/A',
+                'room_type' => $alloc->room->roomType->name ?? 'Standard',
+                'allocated_from' => $alloc->allocated_from,
+                'allocated_to' => $alloc->allocated_to,
+                'days' => $days,
+                'rate' => $rate,
+                'subtotal' => $subtotal,
+                'status' => $alloc->status,
+            ];
+        }
+
+        return view('hospitalization.admissions.show', compact(
+            'admission',
+            'availableRooms',
+            'estimatedTotalRoomCharges',
+            'allocationsSummary'
+        ));
+    }
+
+    public function transferRoom(Request $request, Admission $admission)
+    {
+        $validated = $request->validate([
+            'new_room_id' => 'required|exists:rooms,id',
+        ]);
+
+        if ($admission->status !== 'admitted') {
+            return back()->with('error', 'Cannot transfer room for a non-admitted patient.');
+        }
+
+        $newRoom = Room::findOrFail($validated['new_room_id']);
+        if ($newRoom->status !== 'available') {
+            return back()->with('error', 'Selected new room is not available.');
+        }
+
+        if ($admission->current_room_id == $newRoom->id) {
+            return back()->with('error', 'Patient is already in this room.');
+        }
+
+        // Close current active allocation
+        $activeAllocation = RoomAllocation::where('admission_id', $admission->id)
+            ->where('status', 'active')
+            ->first();
+
+        if ($activeAllocation) {
+            $activeAllocation->update([
+                'status' => 'vacated',
+                'allocated_to' => now(),
+            ]);
+            $activeAllocation->room->update(['status' => 'available']);
+        }
+
+        // Create new allocation
+        RoomAllocation::create([
+            'room_id' => $newRoom->id,
+            'admission_id' => $admission->id,
+            'bed_number' => 'Bed-1',
+            'allocated_from' => now(),
+            'status' => 'active',
+            'allocated_by' => Auth::id(),
+        ]);
+
+        $newRoom->update(['status' => 'occupied']);
+        $admission->update(['current_room_id' => $newRoom->id]);
+
+        return back()->with('success', "Patient transferred to Room {$newRoom->room_number} successfully!");
     }
 
     public function storeVitals(Request $request, Admission $admission)
@@ -153,31 +234,45 @@ class AdmissionController extends Controller
             'prepared_by' => Auth::id(),
         ]);
 
-        // Close current room allocation & mark room available
+        // Close current active room allocation & mark room available
         $activeAllocation = RoomAllocation::where('admission_id', $admission->id)->where('status', 'active')->first();
         if ($activeAllocation) {
             $activeAllocation->update(['status' => 'vacated', 'allocated_to' => now()]);
             $activeAllocation->room->update(['status' => 'available']);
         }
 
-        // Calculate Days & Room Rent Invoice
-        $days = max(1, now()->diffInDays($admission->admission_date) ?: 1);
-        $roomRate = $admission->currentRoom?->roomType?->per_day_rate ?? 100.00;
-        $totalRoomCharges = $days * $roomRate;
+        // Calculate Itemized Multi-Room Charges across all allocations for this admission
+        $allAllocations = RoomAllocation::where('admission_id', $admission->id)->with('room.roomType')->get();
+        $invoiceItems = [];
+        $totalSubtotal = 0;
+
+        foreach ($allAllocations as $allocation) {
+            $start = Carbon::parse($allocation->allocated_from);
+            $end = $allocation->allocated_to ? Carbon::parse($allocation->allocated_to) : now();
+            $days = max(1, (int) ceil($start->diffInHours($end) / 24));
+            $roomRate = (float) ($allocation->room->roomType->per_day_rate ?? 100.00);
+
+            $roomNum = $allocation->room->room_number ?? 'Room';
+            $typeName = $allocation->room->roomType->name ?? 'Standard';
+
+            $invoiceItems[] = [
+                'description' => "Room Charge: {$roomNum} ({$typeName}) - {$days} Day(s) @ " . number_format($roomRate, 2) . "/day",
+                'quantity' => $days,
+                'unit_price' => $roomRate,
+            ];
+
+            $totalSubtotal += ($days * $roomRate);
+        }
+
+        $tax = round($totalSubtotal * 0.18, 2);
 
         $invoice = $this->billingService->createInvoice([
             'patient_id' => $admission->patient_id,
             'invoice_type' => 'admission',
             'admission_id' => $admission->id,
             'discount' => 0,
-            'tax' => round($totalRoomCharges * 0.18, 2),
-        ], [
-            [
-                'description' => "Room Charges: {$admission->currentRoom->room_number} ({$admission->currentRoom->roomType->name}) - {$days} Days @ " . number_format($roomRate, 2) . "/day",
-                'quantity' => $days,
-                'unit_price' => $roomRate,
-            ]
-        ], Auth::id());
+            'tax' => $tax,
+        ], $invoiceItems, Auth::id());
 
         $admission->update([
             'status' => 'discharged',
@@ -185,7 +280,7 @@ class AdmissionController extends Controller
         ]);
 
         return redirect()->route('admissions.show', $admission->id)
-            ->with('success', "Patient discharged successfully. Final Invoice #{$invoice->invoice_number} generated.");
+            ->with('success', "Patient discharged successfully. Final IPD Invoice #{$invoice->invoice_number} generated.");
     }
 
     public function downloadPdf(Admission $admission)

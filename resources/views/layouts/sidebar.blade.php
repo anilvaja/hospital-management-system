@@ -71,11 +71,23 @@
             <div class="px-3 text-[10px] font-extrabold text-slate-500 tracking-wider uppercase mb-2">Hospital Care</div>
             <div class="space-y-1">
                 @can('hospitalization.manage')
-                <a href="{{ route('admissions.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all duration-200 {{ request()->routeIs('admissions.*') || request()->routeIs('rooms.*') ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shadow-md' : 'text-slate-300 hover:text-white hover:bg-slate-800/80' }}">
+                <a href="{{ route('admissions.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all duration-200 {{ request()->routeIs('admissions.*') ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shadow-md' : 'text-slate-300 hover:text-white hover:bg-slate-800/80' }}">
                     <svg class="w-4 h-4 shrink-0 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                     </svg>
-                    <span>IPD / Wards</span>
+                    <span>IPD Admissions</span>
+                </a>
+                <a href="{{ route('rooms.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all duration-200 {{ request()->routeIs('rooms.index') ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shadow-md' : 'text-slate-300 hover:text-white hover:bg-slate-800/80' }}">
+                    <svg class="w-4 h-4 shrink-0 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/>
+                    </svg>
+                    <span>Rooms & Tariff Rates</span>
+                </a>
+                <a href="{{ route('rooms.grid') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all duration-200 {{ request()->routeIs('rooms.grid') ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shadow-md' : 'text-slate-300 hover:text-white hover:bg-slate-800/80' }}">
+                    <svg class="w-4 h-4 shrink-0 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+                    </svg>
+                    <span>Occupancy Matrix</span>
                 </a>
                 @endcan
 

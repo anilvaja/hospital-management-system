@@ -4,6 +4,7 @@ use App\Http\Controllers\Billing\InvoiceController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Doctor\ConsultationController;
 use App\Http\Controllers\Hospitalization\AdmissionController;
+use App\Http\Controllers\Hospitalization\RoomController;
 use App\Http\Controllers\Pharmacy\PharmacyController;
 use App\Http\Controllers\Portal\PatientPortalController;
 use App\Http\Controllers\ProfileController;
@@ -74,10 +75,17 @@ Route::middleware(['auth'])->group(function () {
     // 6. Hospitalization (IPD) Module
     Route::prefix('hospitalization')->group(function () {
         Route::get('/rooms-grid', [AdmissionController::class, 'roomsGrid'])->name('rooms.grid');
+        Route::get('/rooms', [RoomController::class, 'index'])->name('rooms.index');
+        Route::post('/rooms', [RoomController::class, 'storeRoom'])->name('rooms.store');
+        Route::put('/rooms/{room}', [RoomController::class, 'updateRoom'])->name('rooms.update');
+        Route::post('/room-types', [RoomController::class, 'storeRoomType'])->name('room-types.store');
+        Route::put('/room-types/{roomType}', [RoomController::class, 'updateRoomType'])->name('room-types.update');
+        
         Route::get('/admissions', [AdmissionController::class, 'index'])->name('admissions.index');
         Route::get('/admissions/create', [AdmissionController::class, 'create'])->name('admissions.create');
         Route::post('/admissions', [AdmissionController::class, 'store'])->name('admissions.store');
         Route::get('/admissions/{admission}', [AdmissionController::class, 'show'])->name('admissions.show');
+        Route::post('/admissions/{admission}/transfer', [AdmissionController::class, 'transferRoom'])->name('admissions.transfer-room');
         Route::post('/admissions/{admission}/vitals', [AdmissionController::class, 'storeVitals'])->name('admissions.vitals');
         Route::post('/admissions/{admission}/discharge', [AdmissionController::class, 'discharge'])->name('admissions.discharge');
         Route::get('/admissions/{admission}/pdf', [AdmissionController::class, 'downloadPdf'])->name('admissions.pdf');
