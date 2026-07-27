@@ -18,13 +18,14 @@ A production-grade, full-featured **Hospital Management System (HMS)** engineere
   - [1. Role-Based Access Control (RBAC)](#1--role-based-access-control-rbac)
   - [2. Outpatient Department (OPD) & Token Engine](#2--outpatient-department-opd--token-engine)
   - [3. Smart Appointment Scheduling](#3--smart-appointment-scheduling)
-  - [4. Inpatient Department (IPD) & Bed Allocation](#4--inpatient-department-ipd--bed-allocation)
-  - [5. Pharmacy & FEFO Stock Management](#5--pharmacy--fefo-stock-management)
+  - [4. Inpatient Department (IPD) & Rooms Management](#4--inpatient-department-ipd--rooms-management)
+  - [5. Pharmacy & FEFO Stock Import Options](#5--pharmacy--fefo-stock-import-options)
   - [6. Unified Billing & Payments](#6--unified-billing--payments)
-  - [7. Staff Payroll & Leave Management](#7--staff-payroll--leave-management)
-  - [8. Patient Self-Service Portal](#8--patient-self-service-portal)
-  - [9. Analytics & Reporting](#9--analytics--reporting)
-  - [10. Audit Logging & Security](#10--audit-logging--security)
+  - [7. Staff Payroll & Leaves Management](#7--staff-payroll--leaves-management)
+  - [8. Dynamic System Settings & Theme Branding](#8--dynamic-system-settings--theme-branding)
+  - [9. Patient Self-Service Portal](#9--patient-self-service-portal)
+  - [10. Analytics & Reporting](#10--analytics--reporting)
+  - [11. Audit Logging & Security](#11--audit-logging--security)
 - [Critical Business Logic & Services](#-critical-business-logic--services)
 - [Project Directory Structure](#-project-directory-structure)
 - [Installation & Setup Guide](#-installation--setup-guide)
@@ -115,43 +116,52 @@ The system follows Laravel's MVC pattern extended with a dedicated **Service Lay
 - **Doctor Leave Protection**: Approved leaves automatically block slot generation and flag existing bookings on those dates as `needs_reschedule`.
 - Booking support for multiple channels: Front Desk, Online Patient Portal, and Phone Desk.
 
-### 4. 🏥 Inpatient Department (IPD) & Bed Allocation
-- Visual room management grid categorized by room types (e.g., General Ward, Semi-Private, Private Deluxe, ICU).
-- Real-time status tracking (`Available`, `Occupied`, `Maintenance`).
-- Bed allocation and transfer logging tied to patient admissions.
-- Nursing notes and vitals logging timeline.
-- Discharge summary creation with automatic bed liberation and immutable record locking.
+### 4. 🏥 Inpatient Department (IPD) & Rooms Management
+- **Room Types & Daily Tariff Rates**: Define customizable ward room categories (e.g. General Ward, Semi-Private, Private Deluxe, ICU) with custom per-day tariff billing rates (`per_day_rate`).
+- **Visual Occupancy Matrix Grid**: Real-time room and bed status dashboard (`/hospitalization/rooms-grid`) displaying color-coded room availability (`Available`, `Occupied`, `Maintenance`).
+- **Bed Allocation & Room Transfers**: Assign beds upon patient admission and record complete room transfer histories with automated billing adjustments.
+- **Vitals & Nursing Timeline**: Track bed-side patient vital parameters (blood pressure, temperature, pulse, oxygen saturation) and nursing observation notes over time.
+- **Discharge & Bed Liberation**: Instant discharge summary generation with automatic bed status liberation and record immutability.
 
-### 5. 💊 Pharmacy & FEFO Stock Management
-- **Prescription Syncing**: Pharmacists view a live queue of pending doctor prescriptions and convert them to sales in one click.
-- Supports OTC (Over-The-Counter) walk-in sales without doctor prescriptions.
-- Batch-level tracking with First-Expiry-First-Out (**FEFO**) auto-selection.
-- Bulk stock import via **Excel (`.xlsx`)** with a downloadable sample template and row-by-row error validation report.
-- Automated alerts for low stock levels (`quantity <= reorder_level`) and expiring medicine batches.
+### 5. 💊 Pharmacy & FEFO Stock Import Options
+- **Bulk Excel/CSV Import (`.xlsx`)**: Upload large medicine inventories in bulk via `/pharmacy/stock/import` with automated row-by-row batch insertion.
+- **Downloadable Sample Template**: Download a pre-formatted Excel sample template (`/pharmacy/stock/import-sample`) pre-filled with standard schema columns (`medicine_name`, `generic_name`, `category`, `manufacturer`, `unit`, `reorder_level`, `batch_no`, `expiry_date`, `purchase_price`, `mrp`, `quantity`, `supplier_name`).
+- **Row Validation & Audit Logging**: Built-in validation checks row data for required fields, valid price formatting, and future expiry dates, logging all stock additions to `stock_ledgers`.
+- **Stock Export**: Export live pharmacy stock levels to Excel (`/pharmacy/stock/export`) for physical stock audits.
+- **Prescription Syncing & FEFO Engine**: Pharmacists convert doctor digital prescriptions into sales with single-click batch auto-selection based on First-Expiry-First-Out (**FEFO**).
 
 ### 6. 💳 Unified Billing & Payments
 - Centralized invoice database spanning OPD consultations, IPD room/procedure charges, and Pharmacy sales.
 - Partial payment recording with balance tracking.
 - Multiple payment modes: Cash, Credit/Debit Card, UPI, and Insurance.
-- Customizable printable PDF invoices featuring hospital letterhead configuration.
+- Printable PDF invoices featuring dynamic hospital branding, address, and logo.
 
-### 7. 👥 Staff Payroll & Leave Management
-- Multi-tier staff leave approval workflow (Casual, Sick, Earned Leave).
-- Flexible salary structure definitions (Basic Pay, HRA, Fixed Allowances, Fixed Deductions).
-- Monthly bulk payroll generator calculating unpaid leave deductions and generating downloadable PDF payslips.
+### 7. 👥 Staff Payroll & Leaves Management
+- **Leaves Management System**: Complete employee leave request and approval portal (`/staff/leaves`).
+- **Leave Quotas & Types**: Configurable leave categories (Casual Leave, Sick Leave, Earned Leave, Maternity Leave) with yearly quota limits (`max_days_per_year`).
+- **Doctor Leave Engine Integration**: Approved doctor leaves automatically block consultation slot generation in `SlotGeneratorService` and flag existing bookings for rescheduling.
+- **Salary Structure & Bulk Payroll**: Flexible salary structures (Basic Pay, HRA, Allowances, Fixed Deductions) with monthly bulk payroll generation and downloadable PDF payslips.
 
-### 8. 🌐 Patient Self-Service Portal
+### 8. 🎨 Dynamic System Settings & Theme Branding
+- **Super Admin Customization Panel**: Centralized management interface (`/admin/settings`) accessible to Super Admin & Admin accounts.
+- **Dynamic Hospital Identity**: Update Hospital Name, Tagline/Subtitle, Email, Phone, and Address live without touching code or configuration files.
+- **Custom Logo Upload**: Upload high-resolution PNG, SVG, or WebP hospital logos with live image previews and automatic fallback to default brand icons.
+- **Theme Color Presets & Hex Pickers**: Choose from 6 curated theme color presets (*Emerald Medical*, *Clinical Indigo*, *Ocean Blue*, *Rose Care*, *Violet Modern*, *Deep Slate*) or select custom Hex colors for Primary Accent, Header/Sidebar background, and Secondary Accent.
+- **Global UI & PDF Propagation**: Instant real-time theme rendering across navigation top bars, sidebars, guest pages, and all computer-generated PDFs (prescriptions, discharge summaries, payslips, invoices).
+- **Financial & Regional Preferences**: Custom tax/GST rates (%), currency symbol (₹, $, €, £), currency code (INR, USD, EUR), and system timezone settings.
+
+### 9. 🌐 Patient Self-Service Portal
 - Dedicated web interface for registered patients (`/portal/dashboard`).
 - View consultation history, past admissions, prescription history, and billing records.
 - Download PDF copies of discharge summaries, prescriptions, and payment receipts.
 - Online appointment booking with real-time slot selection.
 
-### 9. 📊 Analytics & Reporting
+### 10. 📊 Analytics & Reporting
 - Comprehensive financial collection reports (grouped by OPD, IPD, and Pharmacy).
 - OPD visit count analytics per doctor and department.
 - Pharmacy inventory valuation and sales movement reports.
 
-### 10. 🛡️ Audit Logging & Security
+### 11. 🛡️ Audit Logging & Security
 - Immutable audit log powered by `spatie/laravel-activitylog` for sensitive events (discharges, refunds, stock adjustments).
 
 ---

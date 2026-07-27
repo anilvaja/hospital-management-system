@@ -5,7 +5,7 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <meta name="csrf-token" content="{{ csrf_token() }}">
 
-        <title>{{ config('app.name', 'Bharda Hospital HMS') }}</title>
+        <title>{{ $hospitalSetting->hospital_name ?? config('app.name', 'Bharda Hospital HMS') }}</title>
 
         <!-- Google Fonts: Plus Jakarta Sans -->
         <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -16,6 +16,11 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
 
         <style>
+            :root {
+                --primary-color: {{ $hospitalSetting->primary_color ?? '#10b981' }};
+                --secondary-color: {{ $hospitalSetting->secondary_color ?? '#0f172a' }};
+                --accent-color: {{ $hospitalSetting->accent_color ?? '#0d9488' }};
+            }
             body {
                 font-family: 'Plus Jakarta Sans', sans-serif;
             }

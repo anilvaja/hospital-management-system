@@ -16,6 +16,7 @@ use App\Http\Controllers\Staff\StaffLeaveController;
 use App\Http\Controllers\Admin\PayrollController;
 use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\Admin\SystemSettingController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -25,7 +26,9 @@ Route::get('/', function () {
 Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    // Admin Audit Logs, Staff & Payroll Management
+    // Admin Audit Logs, Staff & System Settings
+    Route::get('/admin/settings', [SystemSettingController::class, 'index'])->name('admin.settings.index');
+    Route::post('/admin/settings', [SystemSettingController::class, 'update'])->name('admin.settings.update');
     Route::get('/admin/activity-logs', [ActivityLogController::class, 'index'])->name('admin.activity-logs');
     Route::get('/admin/payroll', [PayrollController::class, 'index'])->name('admin.payroll.index');
     Route::post('/admin/payroll/user/{user}', [PayrollController::class, 'updateStructure'])->name('admin.payroll.update-structure');
