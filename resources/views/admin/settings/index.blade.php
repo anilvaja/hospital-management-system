@@ -13,6 +13,14 @@
                 </h2>
                 <p class="text-xs text-slate-500 font-medium mt-1">Configure hospital branding, dynamic logo, layout theme colors, contact details, and financial parameters.</p>
             </div>
+            <div>
+                <a href="{{ route('admin.settings.backup') }}" class="inline-flex items-center gap-2 px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs rounded-xl shadow-md transition">
+                    <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                    </svg>
+                    <span>Export Database Backup (.sqlite)</span>
+                </a>
+            </div>
         </div>
     </x-slot>
 

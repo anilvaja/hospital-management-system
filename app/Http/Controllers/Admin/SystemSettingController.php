@@ -95,4 +95,18 @@ class SystemSettingController extends Controller
 
         return redirect()->route('admin.settings.index')->with('success', 'System branding and hospital settings updated successfully!');
     }
+
+    /**
+     * Download a local backup copy of the SQLite database.
+     */
+    public function downloadDatabaseBackup()
+    {
+        $dbPath = config('database.connections.sqlite.database');
+        if (!file_exists($dbPath)) {
+            return back()->with('error', 'Local SQLite database file not found.');
+        }
+
+        $filename = 'HMS_Database_Backup_' . now()->format('Y-m-d_H-i') . '.sqlite';
+        return response()->download($dbPath, $filename);
+    }
 }

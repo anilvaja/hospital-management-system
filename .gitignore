@@ -25,3 +25,10 @@ _ide_helper.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
+dist/
+dist_app/
+dist_desktop/
+dist_pack/
+dist_bundled/
+desktop/php/
+desktop/*.zip

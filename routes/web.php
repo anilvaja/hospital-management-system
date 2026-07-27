@@ -29,6 +29,7 @@ Route::middleware(['auth'])->group(function () {
     // Admin Audit Logs, Staff & System Settings
     Route::get('/admin/settings', [SystemSettingController::class, 'index'])->name('admin.settings.index');
     Route::post('/admin/settings', [SystemSettingController::class, 'update'])->name('admin.settings.update');
+    Route::get('/admin/settings/backup', [SystemSettingController::class, 'downloadDatabaseBackup'])->name('admin.settings.backup');
     Route::get('/admin/activity-logs', [ActivityLogController::class, 'index'])->name('admin.activity-logs');
     Route::get('/admin/payroll', [PayrollController::class, 'index'])->name('admin.payroll.index');
     Route::post('/admin/payroll/user/{user}', [PayrollController::class, 'updateStructure'])->name('admin.payroll.update-structure');
@@ -56,6 +57,7 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/appointments', [AppointmentController::class, 'store'])->name('appointments.store');
     Route::post('/appointments/fetch-slots', [AppointmentController::class, 'fetchSlots'])->name('appointments.fetch-slots');
     Route::patch('/appointments/{appointment}/status', [AppointmentController::class, 'updateStatus'])->name('appointments.update-status');
+    Route::patch('/appointments/{appointment}/timing', [AppointmentController::class, 'updateTiming'])->name('appointments.update-timing');
 
     // 4. Doctor Module
     Route::prefix('doctor')->name('doctor.')->group(function () {
