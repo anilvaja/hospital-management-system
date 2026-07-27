@@ -30,5 +30,6 @@ dist_app/
 dist_desktop/
 dist_pack/
 dist_bundled/
+dist_exe/
 desktop/php/
 desktop/*.zip
