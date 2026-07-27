@@ -57,7 +57,23 @@ class AppointmentController extends Controller
         $request->validate([
             'doctor_id' => 'required|exists:users,id',
             'date' => 'required|date',
+            'patient_id' => 'nullable|exists:patients,id',
         ]);
+
+        if ($request->filled('patient_id')) {
+            $hasPatientAppointment = Appointment::where('patient_id', $request->input('patient_id'))
+                ->whereDate('appointment_date', $request->input('date'))
+                ->whereIn('status', ['booked', 'confirmed'])
+                ->exists();
+
+            if ($hasPatientAppointment) {
+                return response()->json([
+                    'slots' => [],
+                    'is_empty' => true,
+                    'message' => 'This patient already has an active appointment scheduled on this date.',
+                ]);
+            }
+        }
 
         $slots = $this->slotService->availableSlots($request->input('doctor_id'), $request->input('date'));
 
@@ -79,10 +95,20 @@ class AppointmentController extends Controller
             'booking_source' => 'nullable|in:front_desk,online,phone',
         ]);
 
+        // Prevent same patient from booking multiple active appointments on the same date
+        $patientExisting = Appointment::where('patient_id', $validated['patient_id'])
+            ->whereDate('appointment_date', $validated['appointment_date'])
+            ->whereIn('status', ['booked', 'confirmed'])
+            ->exists();
+
+        if ($patientExisting) {
+            return back()->withInput()->with('error', 'This patient already has an active appointment scheduled on this date.');
+        }
+
         $doctor = User::findOrFail($validated['doctor_id']);
         $departmentId = $doctor->staffProfile?->department_id;
 
-        // Check unique constraint & availability
+        // Check unique constraint & slot availability
         $existing = Appointment::where('doctor_id', $doctor->id)
             ->whereDate('appointment_date', $validated['appointment_date'])
             ->where('slot_start_time', $validated['slot_start_time'])

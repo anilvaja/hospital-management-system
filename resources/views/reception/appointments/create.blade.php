@@ -4,6 +4,7 @@
     </x-slot>
 
     <div class="py-6" x-data="{
+        patientId: '',
         doctorId: '',
         date: '{{ now()->toDateString() }}',
         slots: [],
@@ -23,12 +24,12 @@
                         'Content-Type': 'application/json',
                         'X-CSRF-TOKEN': '{{ csrf_token() }}'
                     },
-                    body: JSON.stringify({ doctor_id: this.doctorId, date: this.date })
+                    body: JSON.stringify({ doctor_id: this.doctorId, date: this.date, patient_id: this.patientId })
                 });
                 let data = await res.json();
                 this.slots = data.slots;
                 if (data.is_empty) {
-                    this.noSlotsMsg = 'Doctor unavailable or on leave on selected date.';
+                    this.noSlotsMsg = data.message || 'Doctor unavailable or on leave on selected date.';
                 }
             } catch (e) {
                 console.error(e);
@@ -42,7 +43,7 @@
                     @csrf
                     <div class="mb-4">
                         <label class="block text-xs font-bold uppercase text-gray-700 mb-1">Select Patient *</label>
-                        <select name="patient_id" required class="w-full rounded-lg border-gray-300 text-sm">
+                        <select name="patient_id" x-model="patientId" @change="fetchSlots()" required class="w-full rounded-lg border-gray-300 text-sm">
                             <option value="">-- Choose Patient --</option>
                             @foreach($patients as $patient)
                                 <option value="{{ $patient->id }}">{{ $patient->patient_code }} — {{ $patient->full_name }}</option>

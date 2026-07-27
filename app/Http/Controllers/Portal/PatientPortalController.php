@@ -58,6 +58,17 @@ class PatientPortalController extends Controller
 
         $user = Auth::user();
         $patient = Patient::where('user_id', $user->id)->first() ?? Patient::first();
+
+        // Prevent same patient from booking multiple active appointments on the same date
+        $patientExisting = Appointment::where('patient_id', $patient->id)
+            ->whereDate('appointment_date', $validated['appointment_date'])
+            ->whereIn('status', ['booked', 'confirmed'])
+            ->exists();
+
+        if ($patientExisting) {
+            return back()->withInput()->with('error', 'You already have an active appointment scheduled on this date.');
+        }
+
         $doctor = User::findOrFail($validated['doctor_id']);
 
         $appointment = Appointment::create([
