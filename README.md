@@ -111,10 +111,12 @@ The system follows Laravel's MVC pattern extended with a dedicated **Service Lay
 - Consultation workspace for doctors to record complaints, vitals snapshot, clinical diagnosis, and issue digital prescriptions.
 - Automatic creation of OPD consultation fee invoices.
 
-### 3. 📅 Smart Appointment Scheduling
-- Driven by `SlotGeneratorService` to calculate candidate slots based on weekly availability schedules.
-- **Doctor Leave Protection**: Approved leaves automatically block slot generation and flag existing bookings on those dates as `needs_reschedule`.
-- Booking support for multiple channels: Front Desk, Online Patient Portal, and Phone Desk.
+### 3. 📅 Smart Appointment Scheduling & Dashboard Operations
+- **Real-Time Doctor Availability Check**: Driven by `SlotGeneratorService` to calculate candidate slots and validate doctor schedules prior to booking or rescheduling.
+- **Approved Leave Protection**: Prevents booking appointments when a doctor is on approved leave (`DoctorLeave`), returning an instant validation error.
+- **Prior Doctor Absence & Conflict Alert Banner**: Prominently flags any booked appointments on approved doctor leave dates or marked as `needs_reschedule` at the top of executive and receptionist dashboards.
+- **Upcoming Next 2-Days Appointments Queue**: Real-time dashboard queue displaying appointments for Today and Tomorrow ordered strictly chronologically by `appointment_date ASC`, `slot_start_time ASC`. Includes interactive slot rescheduling controls.
+- **Next Follow-Up Patients Details**: Dedicated dashboard card listing patients scheduled for upcoming follow-up visits (`follow_up_date >= today`) based on doctor digital prescriptions, complete with diagnosis notes and quick OPD token / booking actions.
 
 ### 4. 🏥 Inpatient Department (IPD) & Rooms Management
 - **Room Types & Daily Tariff Rates**: Define customizable ward room categories (e.g. General Ward, Semi-Private, Private Deluxe, ICU) with custom per-day tariff billing rates (`per_day_rate`).
@@ -142,8 +144,9 @@ The system follows Laravel's MVC pattern extended with a dedicated **Service Lay
 - **Doctor Leave Engine Integration**: Approved doctor leaves automatically block consultation slot generation in `SlotGeneratorService` and flag existing bookings for rescheduling.
 - **Salary Structure & Bulk Payroll**: Flexible salary structures (Basic Pay, HRA, Allowances, Fixed Deductions) with monthly bulk payroll generation and downloadable PDF payslips.
 
-### 8. 🎨 Dynamic System Settings & Theme Branding
+### 8. 🎨 Dynamic System Settings, Theme Branding & Department Management
 - **Super Admin Customization Panel**: Centralized management interface (`/admin/settings`) accessible to Super Admin & Admin accounts.
+- **Dynamic Department & Specialty Management**: Full CRUD management interface (`/admin/departments`) allowing Super Admin to create, edit, toggle active status, and remove medical departments (e.g. Cardiology, Orthopedics, Pediatrics, Neurology, Radiology) dynamically assigned to doctors and staff.
 - **Dynamic Hospital Identity**: Update Hospital Name, Tagline/Subtitle, Email, Phone, and Address live without touching code or configuration files.
 - **Custom Logo Upload**: Upload high-resolution PNG, SVG, or WebP hospital logos with live image previews and automatic fallback to default brand icons.
 - **Theme Color Presets & Hex Pickers**: Choose from 6 curated theme color presets (*Emerald Medical*, *Clinical Indigo*, *Ocean Blue*, *Rose Care*, *Violet Modern*, *Deep Slate*) or select custom Hex colors for Primary Accent, Header/Sidebar background, and Secondary Accent.

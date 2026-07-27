@@ -2,22 +2,22 @@
 
 namespace App\Models;
 
+use App\Traits\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class SalaryStructure extends Model
 {
+    use BelongsToTenant;
+
     protected $fillable = [
+        'tenant_id',
         'staff_id',
-        'basic',
+        'basic_salary',
         'hra',
         'allowances',
-        'deductions_fixed',
-        'effective_from',
-    ];
-
-    protected $casts = [
-        'effective_from' => 'date',
+        'deductions',
+        'effective_date',
     ];
 
     public function staff(): BelongsTo

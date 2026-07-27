@@ -2,23 +2,33 @@
 
 namespace App\Models;
 
+use App\Traits\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class PharmacySale extends Model
 {
+    use BelongsToTenant;
+
     protected $fillable = [
+        'tenant_id',
+        'sale_number',
         'patient_id',
         'prescription_id',
-        'invoice_id',
-        'total_amount',
+        'sale_date',
+        'subtotal',
         'discount',
         'tax',
-        'paid_amount',
+        'total_amount',
         'payment_status',
-        'sold_by',
+        'created_by',
     ];
+
+    public function items(): HasMany
+    {
+        return $this->hasMany(PharmacySaleItem::class);
+    }
 
     public function patient(): BelongsTo
     {
@@ -28,20 +38,5 @@ class PharmacySale extends Model
     public function prescription(): BelongsTo
     {
         return $this->belongsTo(Prescription::class);
-    }
-
-    public function invoice(): BelongsTo
-    {
-        return $this->belongsTo(Invoice::class);
-    }
-
-    public function items(): HasMany
-    {
-        return $this->hasMany(PharmacySaleItem::class, 'sale_id');
-    }
-
-    public function seller(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'sold_by');
     }
 }

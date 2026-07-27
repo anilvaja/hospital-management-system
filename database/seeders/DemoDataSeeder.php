@@ -21,8 +21,9 @@ use App\Models\RoomAllocation;
 use App\Models\RoomType;
 use App\Models\Setting;
 use App\Models\StaffProfile;
-use App\Models\StockLedger;
+use App\Models\Tenant;
 use App\Models\User;
+use App\Services\TenantContext;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Hash;
 
@@ -30,9 +31,37 @@ class DemoDataSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Hospital Settings
+        // 0. SaaS Global Super Admin User
+        User::firstOrCreate(
+            ['email' => 'saas.admin@hms-saas.com'],
+            [
+                'name' => 'SaaS Master Admin',
+                'password' => Hash::make('password'),
+                'is_super_admin' => true,
+            ]
+        );
+
+        // 1. Create Tenant 1: Bharda Hospital
+        $bhardaTenant = Tenant::firstOrCreate(
+            ['slug' => 'bharda-hospital'],
+            [
+                'name' => 'Bharda Hospital',
+                'subdomain' => 'bharda',
+                'email' => 'contact@bhardahospital.com',
+                'phone' => '+91 98250 11111',
+                'address' => 'Pipaliya Nagar, State Highway 31, Keshod, Junagadh - 362220, Gujarat',
+                'plan' => 'enterprise',
+                'status' => 'active',
+                'trial_ends_at' => now()->addDays(30),
+                'subscription_ends_at' => now()->addYear(),
+            ]
+        );
+
+        TenantContext::setTenant($bhardaTenant);
+
+        // Bharda Hospital Settings
         Setting::firstOrCreate(
-            ['id' => 1],
+            ['tenant_id' => $bhardaTenant->id],
             [
                 'hospital_name' => 'Bharda Hospital',
                 'hospital_email' => 'contact@bhardahospital.com',
@@ -45,34 +74,29 @@ class DemoDataSeeder extends Seeder
             ]
         );
 
-        // 2. Leave Types
-        LeaveType::firstOrCreate(['name' => 'Casual Leave'], ['max_days_per_year' => 12]);
-        LeaveType::firstOrCreate(['name' => 'Sick Leave'], ['max_days_per_year' => 10]);
-        LeaveType::firstOrCreate(['name' => 'Earned Leave'], ['max_days_per_year' => 15]);
-        LeaveType::firstOrCreate(['name' => 'Maternity Leave'], ['max_days_per_year' => 90]);
+        // Bharda Departments
+        $cardio = Department::firstOrCreate(['tenant_id' => $bhardaTenant->id, 'code' => 'CARD'], ['name' => 'Cardiology', 'description' => 'Heart & Vascular Care']);
+        $pedia = Department::firstOrCreate(['tenant_id' => $bhardaTenant->id, 'code' => 'PED'], ['name' => 'Pediatrics', 'description' => 'Child Health Care']);
+        $genMed = Department::firstOrCreate(['tenant_id' => $bhardaTenant->id, 'code' => 'GEN'], ['name' => 'General Medicine', 'description' => 'Internal Medicine & OPD']);
 
-        // 3. Departments
-        $cardio = Department::firstOrCreate(['code' => 'CARD'], ['name' => 'Cardiology', 'description' => 'Heart & Vascular Care']);
-        $ortho = Department::firstOrCreate(['code' => 'ORTH'], ['name' => 'Orthopedics', 'description' => 'Bone & Joint Surgery']);
-        $pedia = Department::firstOrCreate(['code' => 'PED'], ['name' => 'Pediatrics', 'description' => 'Child Health Care']);
-        $genMed = Department::firstOrCreate(['code' => 'GEN'], ['name' => 'General Medicine', 'description' => 'Internal Medicine & OPD']);
-
-        // 4. Super Admin System Account
+        // Bharda Hospital Admin
         $admin = User::firstOrCreate(
             ['email' => 'admin@bhardahospital.com'],
-            ['name' => 'System Admin', 'password' => Hash::make('password')]
+            ['tenant_id' => $bhardaTenant->id, 'name' => 'System Admin', 'password' => Hash::make('password')]
         );
         $admin->assignRole('Super Admin');
 
-        // 5. Doctor Jignesh Bharda (Pediatrics - Super Admin & Doctor)
+        // Bharda Doctor
         $docJignesh = User::firstOrCreate(
             ['email' => 'dr.jignesh@bhardahospital.com'],
-            ['name' => 'Dr. Jignesh Bharda, MD', 'password' => Hash::make('password')]
+            ['tenant_id' => $bhardaTenant->id, 'name' => 'Dr. Jignesh Bharda, MD', 'password' => Hash::make('password')]
         );
         $docJignesh->syncRoles(['Super Admin', 'Doctor']);
+
         StaffProfile::firstOrCreate(
             ['user_id' => $docJignesh->id],
             [
+                'tenant_id' => $bhardaTenant->id,
                 'department_id' => $pedia->id,
                 'designation' => 'Chief Pediatrician & Medical Director',
                 'speciality' => 'Pediatrics',
@@ -85,168 +109,77 @@ class DemoDataSeeder extends Seeder
             ]
         );
 
-        for ($w = 1; $w <= 5; $w++) {
-            DoctorSchedule::firstOrCreate(
-                ['doctor_id' => $docJignesh->id, 'weekday' => $w],
-                ['start_time' => '09:00:00', 'end_time' => '13:00:00', 'slot_duration_minutes' => 30, 'max_patients_per_slot' => 1]
-            );
-        }
-
-        // 6. Doctor Sharma (Cardiology)
-        $docSharma = User::firstOrCreate(
-            ['email' => 'dr.sharma@bhardahospital.com'],
-            ['name' => 'Dr. Rajesh Sharma, MD', 'password' => Hash::make('password')]
-        );
-        $docSharma->assignRole('Doctor');
-        StaffProfile::firstOrCreate(
-            ['user_id' => $docSharma->id],
+        // Bharda Patient
+        $patient1 = Patient::firstOrCreate(
+            ['patient_code' => 'PAT-1001'],
             [
-                'department_id' => $cardio->id,
-                'designation' => 'Senior Consultant Cardiologist',
-                'speciality' => 'Cardiology',
-                'consultation_fee' => 500.00,
-                'qualification' => 'MBBS, MD (Cardiology), DM',
-                'experience_years' => 15,
-                'registration_no' => 'GMC-98765',
-                'phone' => '+91 98250 22222',
-                'joining_date' => '2015-06-01',
+                'tenant_id' => $bhardaTenant->id,
+                'first_name' => 'Ramesh',
+                'last_name' => 'Patel',
+                'dob' => '1985-06-15',
+                'gender' => 'Male',
+                'blood_group' => 'O+',
+                'phone' => '+91 98980 12345',
+                'email' => 'ramesh.patel@example.com',
+                'created_by' => $admin->id,
             ]
         );
 
-        for ($w = 1; $w <= 5; $w++) {
-            DoctorSchedule::firstOrCreate(
-                ['doctor_id' => $docSharma->id, 'weekday' => $w],
-                ['start_time' => '09:00:00', 'end_time' => '13:00:00', 'slot_duration_minutes' => 30, 'max_patients_per_slot' => 1]
-            );
-        }
+        TenantContext::clear();
 
-        // 7. Doctor Patel (Orthopedics)
-        $docPatel = User::firstOrCreate(
-            ['email' => 'dr.patel@bhardahospital.com'],
-            ['name' => 'Dr. Priya Patel, MS', 'password' => Hash::make('password')]
-        );
-        $docPatel->assignRole('Doctor');
-        StaffProfile::firstOrCreate(
-            ['user_id' => $docPatel->id],
+        // 2. Create Tenant 2: Apollo Care Clinic
+        $apolloTenant = Tenant::firstOrCreate(
+            ['slug' => 'apollo-care'],
             [
-                'department_id' => $ortho->id,
-                'designation' => 'Consultant Orthopedic Surgeon',
-                'speciality' => 'Orthopedics',
-                'consultation_fee' => 450.00,
-                'qualification' => 'MBBS, MS (Ortho)',
-                'experience_years' => 10,
-                'registration_no' => 'GMC-54321',
-                'phone' => '+91 98250 33333',
-                'joining_date' => '2018-03-15',
+                'name' => 'Apollo Care Clinic',
+                'subdomain' => 'apollo',
+                'email' => 'info@apollocare.com',
+                'phone' => '+1 555-0199',
+                'address' => '450 Health Avenue, Suite 100, New York, NY',
+                'plan' => 'pro',
+                'status' => 'active',
+                'trial_ends_at' => now()->addDays(14),
+                'subscription_ends_at' => now()->addDays(30),
             ]
         );
 
-        for ($w = 1; $w <= 5; $w++) {
-            DoctorSchedule::firstOrCreate(
-                ['doctor_id' => $docPatel->id, 'weekday' => $w],
-                ['start_time' => '14:00:00', 'end_time' => '18:00:00', 'slot_duration_minutes' => 30, 'max_patients_per_slot' => 1]
-            );
-        }
+        TenantContext::setTenant($apolloTenant);
 
-        // 8. Receptionist
-        $receptionist = User::firstOrCreate(['email' => 'reception@bhardahospital.com'], ['name' => 'Sunita Verma (Reception)', 'password' => Hash::make('password')]);
-        $receptionist->assignRole('Receptionist');
-
-        // 9. Nurse
-        $nurse = User::firstOrCreate(['email' => 'nurse@bhardahospital.com'], ['name' => 'Nurse Ananya Roy', 'password' => Hash::make('password')]);
-        $nurse->assignRole('Nurse');
-
-        // 10. Pharmacist
-        $pharmacist = User::firstOrCreate(['email' => 'pharmacist@bhardahospital.com'], ['name' => 'Amit Shah (Pharmacist)', 'password' => Hash::make('password')]);
-        $pharmacist->assignRole('Pharmacist');
-
-        // 11. Accountant
-        $accountant = User::firstOrCreate(['email' => 'accountant@bhardahospital.com'], ['name' => 'Suresh Joshi (Billing)', 'password' => Hash::make('password')]);
-        $accountant->assignRole('Accountant');
-
-        // 12. Patient User & Patient Record
-        $patientUser = User::firstOrCreate(['email' => 'patient@bhardahospital.com'], ['name' => 'Rahul Mehta', 'password' => Hash::make('password')]);
-        $patientUser->assignRole('Patient');
-
-        $patient = Patient::firstOrCreate(
-            ['patient_code' => 'PT-000101'],
+        Setting::firstOrCreate(
+            ['tenant_id' => $apolloTenant->id],
             [
-                'user_id' => $patientUser->id,
-                'first_name' => 'Rahul',
-                'last_name' => 'Mehta',
-                'dob' => '1990-05-15',
-                'gender' => 'male',
-                'blood_group' => 'B+',
-                'phone' => '+91 98250 12345',
-                'email' => 'patient@bhardahospital.com',
-                'address' => 'Station Road, Keshod, Junagadh, Gujarat 362220',
-                'emergency_contact_name' => 'Pooja Mehta',
-                'emergency_contact_phone' => '+91 98250 12346',
-                'allergies' => 'Penicillin',
-                'created_by' => $receptionist->id,
+                'hospital_name' => 'Apollo Care Clinic',
+                'hospital_email' => 'info@apollocare.com',
+                'hospital_phone' => '+1 555-0199',
+                'hospital_address' => '450 Health Avenue, Suite 100, New York, NY',
+                'tax_percentage' => 8.875,
+                'currency_symbol' => '$',
+                'currency_code' => 'USD',
+                'timezone' => 'America/New_York',
             ]
         );
 
-        // 12. Room Types & Rooms
-        $generalType = RoomType::firstOrCreate(['name' => 'General Ward'], ['per_day_rate' => 100.00, 'description' => 'Multi-bed shared ward']);
-        $privateType = RoomType::firstOrCreate(['name' => 'Private Deluxe Room'], ['per_day_rate' => 350.00, 'description' => 'Single private air-conditioned room with TV']);
-        $icuType = RoomType::firstOrCreate(['name' => 'Intensive Care Unit (ICU)'], ['per_day_rate' => 800.00, 'description' => 'Critical care unit with continuous monitoring']);
+        $apolloAdmin = User::firstOrCreate(
+            ['email' => 'admin@apollocare.com'],
+            ['tenant_id' => $apolloTenant->id, 'name' => 'Apollo Admin', 'password' => Hash::make('password')]
+        );
+        $apolloAdmin->assignRole('Super Admin');
 
-        Room::firstOrCreate(['room_number' => 'GW-101'], ['room_type_id' => $generalType->id, 'floor' => '1st Floor', 'status' => 'available', 'capacity' => 4]);
-        Room::firstOrCreate(['room_number' => 'PR-201'], ['room_type_id' => $privateType->id, 'floor' => '2nd Floor', 'status' => 'available', 'capacity' => 1]);
-        Room::firstOrCreate(['room_number' => 'ICU-301'], ['room_type_id' => $icuType->id, 'floor' => '3rd Floor', 'status' => 'available', 'capacity' => 1]);
-
-        // 13. Pharmacy Categories & Medicines
-        $analgesic = MedicineCategory::firstOrCreate(['name' => 'Analgesics & Antipyretics']);
-        $antibiotic = MedicineCategory::firstOrCreate(['name' => 'Antibiotics']);
-        $cardioMed = MedicineCategory::firstOrCreate(['name' => 'Cardiovascular']);
-
-        $medPara = Medicine::firstOrCreate(
-            ['name' => 'Paracetamol 500mg'],
+        $apolloPatient = Patient::firstOrCreate(
+            ['patient_code' => 'PAT-2001'],
             [
-                'generic_name' => 'Acetaminophen',
-                'category_id' => $analgesic->id,
-                'manufacturer' => 'GSK Pharma',
-                'unit' => 'tablet',
-                'reorder_level' => 50,
+                'tenant_id' => $apolloTenant->id,
+                'first_name' => 'Sarah',
+                'last_name' => 'Connor',
+                'dob' => '1990-03-22',
+                'gender' => 'Female',
+                'blood_group' => 'A+',
+                'phone' => '+1 555-0188',
+                'email' => 'sarah.c@example.com',
+                'created_by' => $apolloAdmin->id,
             ]
         );
 
-        $batchPara = MedicineBatch::firstOrCreate(
-            ['batch_no' => 'PARA-2026-X1'],
-            [
-                'medicine_id' => $medPara->id,
-                'expiry_date' => now()->addYear()->toDateString(),
-                'purchase_price' => 1.20,
-                'mrp' => 3.00,
-                'quantity_in_stock' => 500,
-                'supplier_name' => 'Apex Healthcare Wholesalers',
-                'purchased_at' => now(),
-            ]
-        );
-
-        $medAmox = Medicine::firstOrCreate(
-            ['name' => 'Amoxicillin 500mg'],
-            [
-                'generic_name' => 'Amoxicillin Trihydrate',
-                'category_id' => $antibiotic->id,
-                'manufacturer' => 'Pfizer',
-                'unit' => 'capsule',
-                'reorder_level' => 30,
-            ]
-        );
-
-        $batchAmox = MedicineBatch::firstOrCreate(
-            ['batch_no' => 'AMX-2026-Y2'],
-            [
-                'medicine_id' => $medAmox->id,
-                'expiry_date' => now()->addMonths(18)->toDateString(),
-                'purchase_price' => 5.00,
-                'mrp' => 12.50,
-                'quantity_in_stock' => 200,
-                'supplier_name' => 'Global Med Distributors',
-                'purchased_at' => now(),
-            ]
-        );
+        TenantContext::clear();
     }
 }

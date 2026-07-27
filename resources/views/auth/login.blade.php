@@ -2,7 +2,12 @@
     <!-- Session Status -->
     <x-auth-session-status class="mb-4" :status="session('status')" />
 
-    <form method="POST" action="{{ route('login') }}">
+    <form method="POST" action="{{ route('login') }}" x-data="{
+        fillCredentials(email, password) {
+            document.getElementById('email').value = email;
+            document.getElementById('password').value = password;
+        }
+    }">
         @csrf
 
         <!-- Email Address -->
@@ -42,6 +47,43 @@
             <x-primary-button class="ms-3">
                 {{ __('Log in') }}
             </x-primary-button>
+        </div>
+
+        <!-- SaaS Demo Accounts Panel -->
+        <div class="mt-8 pt-6 border-t border-slate-200">
+            <p class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-3">Quick Demo Logins (Click to fill)</p>
+
+            <div class="space-y-2">
+                <!-- SaaS Master Super Admin -->
+                <button type="button" @click="fillCredentials('saas.admin@hms-saas.com', 'password')"
+                        class="w-full text-left p-3 rounded-xl bg-indigo-50 border border-indigo-200 hover:bg-indigo-100 transition flex items-center justify-between group">
+                    <div>
+                        <div class="text-xs font-bold text-indigo-900">SaaS Owner / Master Admin</div>
+                        <div class="text-[11px] text-indigo-700 font-mono">saas.admin@hms-saas.com</div>
+                    </div>
+                    <span class="text-xs font-semibold text-indigo-600 group-hover:translate-x-1 transition-transform">Use &rarr;</span>
+                </button>
+
+                <!-- Hospital 1 Admin -->
+                <button type="button" @click="fillCredentials('admin@bhardahospital.com', 'password')"
+                        class="w-full text-left p-3 rounded-xl bg-slate-50 border border-slate-200 hover:bg-slate-100 transition flex items-center justify-between group">
+                    <div>
+                        <div class="text-xs font-bold text-slate-800">Bharda Hospital Admin</div>
+                        <div class="text-[11px] text-slate-600 font-mono">admin@bhardahospital.com</div>
+                    </div>
+                    <span class="text-xs font-semibold text-slate-500 group-hover:translate-x-1 transition-transform">Use &rarr;</span>
+                </button>
+
+                <!-- Hospital 2 Admin -->
+                <button type="button" @click="fillCredentials('admin@apollocare.com', 'password')"
+                        class="w-full text-left p-3 rounded-xl bg-slate-50 border border-slate-200 hover:bg-slate-100 transition flex items-center justify-between group">
+                    <div>
+                        <div class="text-xs font-bold text-slate-800">Apollo Care Clinic Admin</div>
+                        <div class="text-[11px] text-slate-600 font-mono">admin@apollocare.com</div>
+                    </div>
+                    <span class="text-xs font-semibold text-slate-500 group-hover:translate-x-1 transition-transform">Use &rarr;</span>
+                </button>
+            </div>
         </div>
     </form>
 </x-guest-layout>

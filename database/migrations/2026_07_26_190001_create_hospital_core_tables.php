@@ -24,8 +24,8 @@ return new class extends Migration
 
         Schema::create('departments', function (Blueprint $table) {
             $table->id();
-            $table->string('name')->unique();
-            $table->string('code')->unique();
+            $table->string('name');
+            $table->string('code');
             $table->text('description')->nullable();
             $table->boolean('is_active')->default(true);
             $table->timestamps();

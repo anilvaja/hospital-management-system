@@ -60,13 +60,25 @@ class PatientPortalController extends Controller
         $patient = Patient::where('user_id', $user->id)->first() ?? Patient::first();
         $doctor = User::findOrFail($validated['doctor_id']);
 
+        // Perform strict slot availability check
+        $check = $this->slotService->validateSlotAvailability(
+            $doctor,
+            $validated['appointment_date'],
+            $validated['slot_start_time'],
+            $validated['slot_end_time']
+        );
+
+        if (!$check['available']) {
+            return back()->withInput()->with('error', $check['reason']);
+        }
+
         $appointment = Appointment::create([
             'patient_id' => $patient->id,
             'doctor_id' => $doctor->id,
             'department_id' => $doctor->staffProfile?->department_id,
             'appointment_date' => $validated['appointment_date'],
-            'slot_start_time' => $validated['slot_start_time'],
-            'slot_end_time' => $validated['slot_end_time'],
+            'slot_start_time' => $check['start_time'],
+            'slot_end_time' => $check['end_time'],
             'status' => 'booked',
             'booking_source' => 'online',
             'reason' => $validated['reason'] ?? null,

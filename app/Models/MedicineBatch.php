@@ -2,25 +2,28 @@
 
 namespace App\Models;
 
+use App\Traits\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class MedicineBatch extends Model
 {
+    use BelongsToTenant;
+
     protected $fillable = [
+        'tenant_id',
         'medicine_id',
-        'batch_no',
+        'batch_number',
         'expiry_date',
         'purchase_price',
         'mrp',
+        'sale_price',
+        'quantity_received',
         'quantity_in_stock',
-        'supplier_name',
-        'purchased_at',
     ];
 
     protected $casts = [
         'expiry_date' => 'date',
-        'purchased_at' => 'date',
     ];
 
     public function medicine(): BelongsTo

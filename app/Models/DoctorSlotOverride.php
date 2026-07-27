@@ -2,22 +2,22 @@
 
 namespace App\Models;
 
+use App\Traits\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class DoctorSlotOverride extends Model
 {
+    use BelongsToTenant;
+
     protected $fillable = [
+        'tenant_id',
         'doctor_id',
         'override_date',
         'slot_start_time',
         'slot_end_time',
-        'type',
+        'is_blocked',
         'reason',
-    ];
-
-    protected $casts = [
-        'override_date' => 'date',
     ];
 
     public function doctor(): BelongsTo

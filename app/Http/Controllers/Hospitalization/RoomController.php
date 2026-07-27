@@ -5,7 +5,9 @@ namespace App\Http\Controllers\Hospitalization;
 use App\Http\Controllers\Controller;
 use App\Models\Room;
 use App\Models\RoomType;
+use App\Services\TenantContext;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class RoomController extends Controller
 {
@@ -19,8 +21,17 @@ class RoomController extends Controller
 
     public function storeRoomType(Request $request)
     {
+        $tenantId = TenantContext::getTenantId();
+
         $validated = $request->validate([
-            'name' => 'required|string|max:255|unique:room_types,name',
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('room_types', 'name')->where(function ($query) use ($tenantId) {
+                    return $query->where('tenant_id', $tenantId);
+                }),
+            ],
             'per_day_rate' => 'required|numeric|min:0',
             'description' => 'nullable|string',
         ]);
@@ -32,8 +43,17 @@ class RoomController extends Controller
 
     public function updateRoomType(Request $request, RoomType $roomType)
     {
+        $tenantId = TenantContext::getTenantId();
+
         $validated = $request->validate([
-            'name' => 'required|string|max:255|unique:room_types,name,' . $roomType->id,
+            'name' => [
+                'required',
+                'string',
+                'max:255',
+                Rule::unique('room_types', 'name')->ignore($roomType->id)->where(function ($query) use ($tenantId) {
+                    return $query->where('tenant_id', $tenantId);
+                }),
+            ],
             'per_day_rate' => 'required|numeric|min:0',
             'description' => 'nullable|string',
         ]);
@@ -45,9 +65,18 @@ class RoomController extends Controller
 
     public function storeRoom(Request $request)
     {
+        $tenantId = TenantContext::getTenantId();
+
         $validated = $request->validate([
             'room_type_id' => 'required|exists:room_types,id',
-            'room_number' => 'required|string|max:50|unique:rooms,room_number',
+            'room_number' => [
+                'required',
+                'string',
+                'max:50',
+                Rule::unique('rooms', 'room_number')->where(function ($query) use ($tenantId) {
+                    return $query->where('tenant_id', $tenantId);
+                }),
+            ],
             'floor' => 'required|string|max:50',
             'capacity' => 'required|integer|min:1',
             'status' => 'required|in:available,occupied,maintenance',
@@ -60,9 +89,18 @@ class RoomController extends Controller
 
     public function updateRoom(Request $request, Room $room)
     {
+        $tenantId = TenantContext::getTenantId();
+
         $validated = $request->validate([
             'room_type_id' => 'required|exists:room_types,id',
-            'room_number' => 'required|string|max:50|unique:rooms,room_number,' . $room->id,
+            'room_number' => [
+                'required',
+                'string',
+                'max:50',
+                Rule::unique('rooms', 'room_number')->ignore($room->id)->where(function ($query) use ($tenantId) {
+                    return $query->where('tenant_id', $tenantId);
+                }),
+            ],
             'floor' => 'required|string|max:50',
             'capacity' => 'required|integer|min:1',
             'status' => 'required|in:available,occupied,maintenance',

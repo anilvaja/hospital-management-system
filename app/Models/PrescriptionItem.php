@@ -2,19 +2,22 @@
 
 namespace App\Models;
 
+use App\Traits\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class PrescriptionItem extends Model
 {
+    use BelongsToTenant;
+
     protected $fillable = [
+        'tenant_id',
         'prescription_id',
         'medicine_id',
         'dosage',
+        'frequency',
         'duration_days',
         'instructions',
-        'quantity',
-        'is_dispensed',
     ];
 
     public function prescription(): BelongsTo

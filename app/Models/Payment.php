@@ -2,31 +2,32 @@
 
 namespace App\Models;
 
+use App\Traits\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Payment extends Model
 {
+    use BelongsToTenant;
+
     protected $fillable = [
+        'tenant_id',
         'invoice_id',
+        'payment_number',
         'amount',
-        'mode',
-        'reference_no',
-        'paid_at',
+        'payment_mode',
+        'transaction_reference',
+        'payment_date',
+        'notes',
         'received_by',
     ];
 
     protected $casts = [
-        'paid_at' => 'datetime',
+        'payment_date' => 'datetime',
     ];
 
     public function invoice(): BelongsTo
     {
         return $this->belongsTo(Invoice::class);
-    }
-
-    public function receiver(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'received_by');
     }
 }

@@ -8,6 +8,7 @@ use App\Models\Department;
 use App\Models\Patient;
 use App\Models\User;
 use App\Services\SlotGeneratorService;
+use App\Models\DoctorLeave;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -82,15 +83,16 @@ class AppointmentController extends Controller
         $doctor = User::findOrFail($validated['doctor_id']);
         $departmentId = $doctor->staffProfile?->department_id;
 
-        // Check unique constraint & availability
-        $existing = Appointment::where('doctor_id', $doctor->id)
-            ->whereDate('appointment_date', $validated['appointment_date'])
-            ->where('slot_start_time', $validated['slot_start_time'])
-            ->whereIn('status', ['booked', 'confirmed'])
-            ->exists();
+        // Perform strict slot availability check
+        $check = $this->slotService->validateSlotAvailability(
+            $doctor,
+            $validated['appointment_date'],
+            $validated['slot_start_time'],
+            $validated['slot_end_time']
+        );
 
-        if ($existing) {
-            return back()->withInput()->with('error', 'Selected slot is no longer available. Please choose another slot.');
+        if (!$check['available']) {
+            return back()->withInput()->with('error', $check['reason']);
         }
 
         $appointment = Appointment::create([
@@ -98,8 +100,8 @@ class AppointmentController extends Controller
             'doctor_id' => $doctor->id,
             'department_id' => $departmentId,
             'appointment_date' => $validated['appointment_date'],
-            'slot_start_time' => $validated['slot_start_time'],
-            'slot_end_time' => $validated['slot_end_time'],
+            'slot_start_time' => $check['start_time'],
+            'slot_end_time' => $check['end_time'],
             'status' => 'booked',
             'booking_source' => $validated['booking_source'] ?? 'front_desk',
             'reason' => $validated['reason'] ?? null,
@@ -120,5 +122,37 @@ class AppointmentController extends Controller
         $appointment->update($validated);
 
         return back()->with('success', "Appointment status updated to {$appointment->status}.");
+    }
+
+    public function updateTiming(Request $request, Appointment $appointment)
+    {
+        $validated = $request->validate([
+            'appointment_date' => 'required|date|after_or_equal:today',
+            'slot_start_time' => 'required|string',
+            'slot_end_time' => 'required|string',
+        ]);
+
+        // Perform strict slot availability check
+        $check = $this->slotService->validateSlotAvailability(
+            $appointment->doctor_id,
+            $validated['appointment_date'],
+            $validated['slot_start_time'],
+            $validated['slot_end_time'],
+            $appointment->id
+        );
+
+        if (!$check['available']) {
+            return back()->with('error', $check['reason']);
+        }
+
+        $appointment->update([
+            'appointment_date' => $validated['appointment_date'],
+            'slot_start_time' => $check['start_time'],
+            'slot_end_time' => $check['end_time'],
+            'status' => 'booked',
+            'notes' => ($appointment->notes ? $appointment->notes . "\n" : '') . "Rescheduled to {$validated['appointment_date']} at {$check['start_time']}.",
+        ]);
+
+        return back()->with('success', 'Appointment timing rescheduled successfully!');
     }
 }

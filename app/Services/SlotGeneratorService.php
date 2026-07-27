@@ -97,4 +97,84 @@ class SlotGeneratorService
 
         return $slots;
     }
+
+    /**
+     * Validate if a target appointment slot is available for a doctor.
+     *
+     * @param User|int $doctor
+     * @param string|Carbon $date
+     * @param string $startTime
+     * @param string $endTime
+     * @param int|null $ignoreAppointmentId
+     * @return array ['available' => bool, 'reason' => string|null, 'start_time' => string, 'end_time' => string]
+     */
+    public function validateSlotAvailability($doctor, $date, string $startTime, string $endTime, ?int $ignoreAppointmentId = null): array
+    {
+        $doctorId = $doctor instanceof User ? $doctor->id : $doctor;
+        $dateStr = Carbon::parse($date)->format('Y-m-d');
+
+        // Standardize time formatting to H:i:s
+        $startStr = Carbon::parse($startTime)->format('H:i:s');
+        $endStr = Carbon::parse($endTime)->format('H:i:s');
+
+        // 1. Check Doctor Approved Leave
+        $isOnLeave = DoctorLeave::where('doctor_id', $doctorId)
+            ->where('status', 'approved')
+            ->whereDate('start_date', '<=', $dateStr)
+            ->whereDate('end_date', '>=', $dateStr)
+            ->exists();
+
+        if ($isOnLeave) {
+            return [
+                'available' => false,
+                'reason' => 'Doctor is on approved leave on the target date.',
+                'start_time' => $startStr,
+                'end_time' => $endStr,
+            ];
+        }
+
+        // 2. Check Overlapping or Duplicate Booked Appointments
+        $query = Appointment::where('doctor_id', $doctorId)
+            ->whereDate('appointment_date', $dateStr)
+            ->whereIn('status', ['booked', 'confirmed'])
+            ->where(function ($q) use ($startStr, $endStr) {
+                // Exact start match OR time range overlap
+                $q->where(function ($overlap) use ($startStr, $endStr) {
+                    $overlap->whereTime('slot_start_time', '<', $endStr)
+                            ->whereTime('slot_end_time', '>', $startStr);
+                })
+                ->orWhereTime('slot_start_time', '=', $startStr);
+            });
+
+        if ($ignoreAppointmentId) {
+            $query->where('id', '!=', $ignoreAppointmentId);
+        }
+
+        $existingCount = $query->count();
+
+        // 3. Determine max capacity for this schedule
+        $weekday = Carbon::parse($dateStr)->dayOfWeek;
+        $schedule = DoctorSchedule::where('doctor_id', $doctorId)
+            ->where('weekday', $weekday)
+            ->where('is_active', true)
+            ->first();
+
+        $maxCapacity = $schedule->max_patients_per_slot ?? 1;
+
+        if ($existingCount >= $maxCapacity) {
+            return [
+                'available' => false,
+                'reason' => 'Selected time slot is already fully booked or conflicts with another appointment.',
+                'start_time' => $startStr,
+                'end_time' => $endStr,
+            ];
+        }
+
+        return [
+            'available' => true,
+            'reason' => null,
+            'start_time' => $startStr,
+            'end_time' => $endStr,
+        ];
+    }
 }

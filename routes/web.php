@@ -12,11 +12,13 @@ use App\Http\Controllers\Reception\AppointmentController;
 use App\Http\Controllers\Reception\OpdVisitController;
 use App\Http\Controllers\Reception\PatientController;
 use App\Http\Controllers\Reports\ReportController;
+use App\Http\Controllers\Saas\SaasAdminController;
 use App\Http\Controllers\Staff\StaffLeaveController;
 use App\Http\Controllers\Admin\PayrollController;
 use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\SystemSettingController;
+use App\Http\Controllers\Admin\DepartmentController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -24,11 +26,24 @@ Route::get('/', function () {
 });
 
 Route::middleware(['auth'])->group(function () {
+    // SaaS Super Admin Landlord Routes
+    Route::prefix('saas-admin')->name('saas.admin.')->group(function () {
+        Route::get('/', [SaasAdminController::class, 'index'])->name('index');
+        Route::get('/create', [SaasAdminController::class, 'create'])->name('create');
+        Route::post('/', [SaasAdminController::class, 'store'])->name('store');
+        Route::get('/{tenant}/edit', [SaasAdminController::class, 'edit'])->name('edit');
+        Route::put('/{tenant}', [SaasAdminController::class, 'update'])->name('update');
+        Route::post('/{tenant}/status', [SaasAdminController::class, 'toggleStatus'])->name('toggle-status');
+        Route::get('/{tenant}/switch', [SaasAdminController::class, 'switchTenant'])->name('switch');
+        Route::get('/exit-tenant', [SaasAdminController::class, 'exitTenantContext'])->name('exit-tenant');
+    });
+
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 
-    // Admin Audit Logs, Staff & System Settings
+    // Admin Audit Logs, Staff, Departments & System Settings
     Route::get('/admin/settings', [SystemSettingController::class, 'index'])->name('admin.settings.index');
     Route::post('/admin/settings', [SystemSettingController::class, 'update'])->name('admin.settings.update');
+    Route::resource('admin/departments', DepartmentController::class)->names('admin.departments');
     Route::get('/admin/activity-logs', [ActivityLogController::class, 'index'])->name('admin.activity-logs');
     Route::get('/admin/payroll', [PayrollController::class, 'index'])->name('admin.payroll.index');
     Route::post('/admin/payroll/user/{user}', [PayrollController::class, 'updateStructure'])->name('admin.payroll.update-structure');
@@ -56,6 +71,7 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/appointments', [AppointmentController::class, 'store'])->name('appointments.store');
     Route::post('/appointments/fetch-slots', [AppointmentController::class, 'fetchSlots'])->name('appointments.fetch-slots');
     Route::patch('/appointments/{appointment}/status', [AppointmentController::class, 'updateStatus'])->name('appointments.update-status');
+    Route::patch('/appointments/{appointment}/timing', [AppointmentController::class, 'updateTiming'])->name('appointments.update-timing');
 
     // 4. Doctor Module
     Route::prefix('doctor')->name('doctor.')->group(function () {

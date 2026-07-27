@@ -2,26 +2,27 @@
 
 namespace App\Models;
 
+use App\Traits\BelongsToTenant;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Payslip extends Model
 {
+    use BelongsToTenant;
+
     protected $fillable = [
+        'tenant_id',
+        'payslip_number',
         'staff_id',
         'month',
         'year',
-        'basic',
+        'basic_salary',
+        'hra',
         'allowances',
         'deductions',
-        'leaves_deducted_amount',
-        'net_pay',
-        'generated_at',
+        'net_salary',
         'status',
-    ];
-
-    protected $casts = [
-        'generated_at' => 'datetime',
+        'paid_at',
     ];
 
     public function staff(): BelongsTo
