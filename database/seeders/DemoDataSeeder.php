@@ -85,7 +85,7 @@ class DemoDataSeeder extends Seeder
             ]
         );
 
-        for ($w = 1; $w <= 5; $w++) {
+        for ($w = 0; $w <= 6; $w++) {
             DoctorSchedule::firstOrCreate(
                 ['doctor_id' => $docJignesh->id, 'weekday' => $w],
                 ['start_time' => '09:00:00', 'end_time' => '13:00:00', 'slot_duration_minutes' => 30, 'max_patients_per_slot' => 1]
@@ -113,7 +113,7 @@ class DemoDataSeeder extends Seeder
             ]
         );
 
-        for ($w = 1; $w <= 5; $w++) {
+        for ($w = 0; $w <= 6; $w++) {
             DoctorSchedule::firstOrCreate(
                 ['doctor_id' => $docSharma->id, 'weekday' => $w],
                 ['start_time' => '09:00:00', 'end_time' => '13:00:00', 'slot_duration_minutes' => 30, 'max_patients_per_slot' => 1]
@@ -141,7 +141,7 @@ class DemoDataSeeder extends Seeder
             ]
         );
 
-        for ($w = 1; $w <= 5; $w++) {
+        for ($w = 0; $w <= 6; $w++) {
             DoctorSchedule::firstOrCreate(
                 ['doctor_id' => $docPatel->id, 'weekday' => $w],
                 ['start_time' => '14:00:00', 'end_time' => '18:00:00', 'slot_duration_minutes' => 30, 'max_patients_per_slot' => 1]

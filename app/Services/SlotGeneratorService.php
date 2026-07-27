@@ -43,7 +43,15 @@ class SlotGeneratorService
             ->get();
 
         if ($schedules->isEmpty()) {
-            return [];
+            // Fallback default schedule (09:00 AM - 05:00 PM) if no specific weekday schedule set
+            $schedules = collect([
+                (object) [
+                    'start_time' => '09:00:00',
+                    'end_time' => '17:00:00',
+                    'slot_duration_minutes' => 30,
+                    'max_patients_per_slot' => 1,
+                ]
+            ]);
         }
 
         // Fetch existing booked/confirmed appointments for this doctor & date
