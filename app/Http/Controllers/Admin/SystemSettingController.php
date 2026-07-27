@@ -46,7 +46,7 @@ class SystemSettingController extends Controller
             'hospital_email' => 'nullable|email|max:255',
             'hospital_phone' => 'nullable|string|max:50',
             'hospital_address' => 'nullable|string',
-            'logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
+            'logo' => 'nullable|file|max:10240',
             'remove_logo' => 'nullable|boolean',
             'primary_color' => 'required|string|max:20',
             'secondary_color' => 'required|string|max:20',
@@ -56,6 +56,9 @@ class SystemSettingController extends Controller
             'currency_symbol' => 'required|string|max:10',
             'currency_code' => 'required|string|max:10',
             'timezone' => 'required|string|max:50',
+        ], [
+            'logo.uploaded' => 'The logo failed to upload. Please ensure the file size is under 10MB.',
+            'logo.max' => 'The logo size must not exceed 10MB.',
         ]);
 
         $setting = Setting::first() ?? new Setting(['id' => 1]);
@@ -68,19 +71,35 @@ class SystemSettingController extends Controller
         }
 
         if ($request->hasFile('logo')) {
-            if ($setting->logo_path && Storage::disk('public')->exists($setting->logo_path)) {
-                Storage::disk('public')->delete($setting->logo_path);
+            $file = $request->file('logo');
+            if ($file->isValid()) {
+                $ext = strtolower($file->getClientOriginalExtension());
+                $allowedExts = ['png', 'jpg', 'jpeg', 'gif', 'svg', 'webp', 'jfif'];
+                if (!in_array($ext, $allowedExts)) {
+                    return back()->withInput()->withErrors(['logo' => 'The logo must be an image file of type: png, jpg, jpeg, gif, svg, webp.']);
+                }
+
+                try {
+                    if ($setting->logo_path && Storage::disk('public')->exists($setting->logo_path)) {
+                        Storage::disk('public')->delete($setting->logo_path);
+                    }
+                    Storage::disk('public')->makeDirectory('logos');
+                    $path = $file->store('logos', 'public');
+                    $setting->logo_path = $path;
+                } catch (\Throwable $e) {
+                    return back()->withInput()->withErrors(['logo' => 'Failed to save uploaded logo file: ' . $e->getMessage()]);
+                }
+            } else {
+                return back()->withInput()->withErrors(['logo' => 'The logo failed to upload. The uploaded file is invalid or exceeded upload limits.']);
             }
-            $path = $request->file('logo')->store('logos', 'public');
-            $setting->logo_path = $path;
         }
 
         $setting->fill([
             'hospital_name' => $validated['hospital_name'],
             'tagline' => $validated['tagline'] ?? 'Medical System',
-            'hospital_email' => $validated['hospital_email'],
-            'hospital_phone' => $validated['hospital_phone'],
-            'hospital_address' => $validated['hospital_address'],
+            'hospital_email' => $validated['hospital_email'] ?? 'contact@bhardahospital.com',
+            'hospital_phone' => $validated['hospital_phone'] ?? '+91 98250 11111',
+            'hospital_address' => $validated['hospital_address'] ?? '',
             'primary_color' => $validated['primary_color'],
             'secondary_color' => $validated['secondary_color'],
             'accent_color' => $validated['accent_color'],

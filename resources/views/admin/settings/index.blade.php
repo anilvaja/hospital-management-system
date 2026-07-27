@@ -107,7 +107,7 @@
 
                             <div class="flex-1 space-y-2">
                                 <input type="file" name="logo" accept="image/png,image/jpeg,image/svg+xml,image/webp" class="block w-full text-xs text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-500/10 file:text-emerald-700 hover:file:bg-emerald-500/20 cursor-pointer">
-                                <p class="text-[11px] text-slate-500 font-medium">Recommended: PNG or SVG with transparent background (Max file size: 2MB).</p>
+                                <p class="text-[11px] text-slate-500 font-medium">Recommended: PNG or SVG with transparent background (Max file size: 10MB).</p>
                                 
                                 @if($setting->logo_path)
                                     <div class="flex items-center gap-2 pt-1">

@@ -27,6 +27,12 @@ if (!fs.existsSync(userAppDataPath)) {
     fs.mkdirSync(userAppDataPath, { recursive: true });
 }
 
+// Ensure PHP temporary upload directory exists
+const phpTempDir = path.join(projectRoot, 'desktop', 'php', 'temp');
+if (!fs.existsSync(phpTempDir)) {
+    fs.mkdirSync(phpTempDir, { recursive: true });
+}
+
 // Copy default sqlite database if not present in user AppData
 const localDbPath = path.join(userAppDataPath, 'database.sqlite');
 const projectDbPath = path.join(projectRoot, 'database', 'database.sqlite');
@@ -39,18 +45,32 @@ if (!fs.existsSync(localDbPath) && fs.existsSync(projectDbPath)) {
 
 function startPhpServer() {
     const phpBinary = getPhpBinaryPath();
+    const phpIniPath = path.join(projectRoot, 'desktop', 'php', 'php.ini');
     console.log(`Using PHP binary: ${phpBinary}`);
 
-    // Spawn background PHP server using bundled PHP CLI or system php
-    phpProcess = spawn(phpBinary, ['artisan', 'serve', `--host=${HOST}`, `--port=${PORT}`], {
+    const phpArgs = ['artisan', 'serve', `--host=${HOST}`, `--port=${PORT}`];
+    if (fs.existsSync(phpIniPath)) {
+        phpArgs.unshift('-c', phpIniPath);
+    }
+
+    // Spawn background PHP server directly (shell: false prevents cmd.exe ENOENT errors)
+    phpProcess = spawn(phpBinary, phpArgs, {
         cwd: projectRoot,
         env: {
             ...process.env,
+            PHP_BINARY: phpBinary,
+            PHPRC: phpIniPath,
+            TMP: phpTempDir,
+            TEMP: phpTempDir,
             DB_CONNECTION: 'sqlite',
             DB_DATABASE: localDbPath,
             APP_URL: `http://${HOST}:${PORT}`,
         },
-        shell: true,
+        shell: false,
+    });
+
+    phpProcess.on('error', (err) => {
+        console.error('[PHP Process Error]:', err);
     });
 
     phpProcess.stdout.on('data', (data) => {

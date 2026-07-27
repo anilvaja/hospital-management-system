@@ -124,4 +124,14 @@ Route::middleware(['auth'])->group(function () {
     Route::patch('/staff/leaves/{id}/status', [StaffLeaveController::class, 'updateStatus'])->name('staff.leaves.status');
 });
 
+// Fallback route to serve uploaded public storage files if symlink is missing in desktop/EXE environment
+Route::get('/storage/{path}', function ($path) {
+    $filePath = storage_path('app/public/' . $path);
+    if (!file_exists($filePath)) {
+        abort(404);
+    }
+    return response()->file($filePath);
+})->where('path', '.*');
+
 require __DIR__.'/auth.php';
+
